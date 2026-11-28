@@ -123,6 +123,9 @@ function heroPrice() {
   let u = '';
   if (saleUntil && was > now) { const [y, m, d] = saleUntil.split('-').map(Number); u = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(en ? 'en-GB' : 'uk-UA', { day: 'numeric', month: 'long', timeZone: 'UTC' }); u = en ? ` · sale price until ${u}` : ` · акційна ціна до ${u}`; }
   $('#hpUntil').textContent = u; box.hidden = false;
+  // плаваюча кнопка: «Замовити всього за …», ліворуч — лічильник і стара ціна зі знижкою
+  const b = document.getElementById('sctaBtn'); if (b) b.textContent = (en ? 'Order for just ' : 'Замовити всього за ') + money(now);
+  const w = document.getElementById('sctaWas'); if (w) { w.replaceChildren(); if (pct) { const s2 = document.createElement('s'); s2.textContent = money(was); const d2 = document.createElement('b'); d2.textContent = ' −' + pct + '%'; w.append(s2, d2); } else w.textContent = en ? 'for a calendar for two' : 'за календар для двох'; }
 }
 const useConfig = c => { cur = c.currency || cur; basePrice = c.price; uahPerEur = Number(c.uahPerEur) || null; wasPrice = Number(c.was) > Number(c.price) ? Number(c.was) : null; saleUntil = c.saleUntil || null; };
 const curFinal = () => promoOk ? promoOk.finalKop : Math.round(basePrice * 100);
@@ -220,7 +223,7 @@ $('#of').addEventListener('submit', async e => {
 (() => {
   const bar = document.getElementById('scta'), price = document.getElementById('price'), out = document.getElementById('sctap'), order = document.getElementById('order');
   if (!bar || !price || !order) return;
-  const sync = () => { out.textContent = price.textContent && price.textContent !== '—' ? price.textContent : ''; };
+  const sync = () => {};   // ціну в кнопці й під лічильником ставить heroPrice()
   sync(); new MutationObserver(sync).observe(price, { childList: true, characterData: true, subtree: true });
   let nearOrder = false;
   const upd = () => { const show = scrollY > innerHeight * 0.9 && !nearOrder; bar.hidden = false; bar.classList.toggle('off', !show); };
@@ -240,7 +243,7 @@ $('#of').addEventListener('submit', async e => {
       el.innerHTML = left === 1
         ? `<span class="cd-dot"></span>${en ? 'Last day to order for a <strong>December 1</strong> start' : 'Сьогодні останній день, щоб почати <strong>1 грудня</strong>'}`
         : `<b>${left}</b><span>${en ? `days left to order for a December 1 start` : `${plural(left)}, щоб замовити зі стартом 1 грудня`}</span>`; });
-    if (short) { short.hidden = !on; if (on) short.textContent = left === 1 ? (en ? '⏳ last day for Dec 1 start' : '⏳ останній день до старту 1.12') : (en ? `⏳ ${left} days to Dec 1 start` : `⏳ ${left} ${plural(left)} до старту 1 грудня`); }
+    if (short) { short.hidden = !on; if (on) short.textContent = left === 1 ? (en ? '⏳ last day' : '⏳ останній день') : (en ? `⏳ ${left} days left` : `⏳ ще ${left} ${plural(left)}`); }
   };
   render(); addEventListener('langchange', render);
 })();
