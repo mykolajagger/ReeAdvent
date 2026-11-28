@@ -212,6 +212,24 @@ export async function run({ mode = 'check', only = [], ads = [], spec, token, ve
   log('Аудиторії в акаунті: ' + ((d.audiences || []).map(x => `«${x.name}»`).join(', ') || 'немає'));
   for (const [n, a] of Object.entries(d.include || {})) log(`Показувати аудиторії «${n}»: ${a ? a.id : 'НЕ ЗНАЙДЕНО'}`);
   const camps = spec.campaigns.filter(c => !only.length || only.includes(c.name)), report = [], media = { video: {}, image: {} };   // медіа вантажимо один раз на запуск
+  if (mode === 'targeting-check' || mode === 'targeting') {   // вік, країни, мови й «розширення аудиторії» груп «_all» за специфікацією; решта таргетингу (майданчики, аудиторії) лишається як є
+    if (!only.length) throw new Error('Вкажіть кампанії в полі campaigns');
+    const out = [];
+    for (const c of camps) {
+      const ex = d.existing.find(x => x.name === c.name); if (!ex) { log(`• ${c.name}: кампанії немає`); continue; }
+      const st = ((await g.get(`/${ex.id}/adsets`, { fields: 'id,name,targeting,optimization_goal', limit: 50 })).data || []).find(x => x.name === c.name + '_all');
+      if (!st) { log(`• ${c.name}: групи немає`); continue; }
+      const t0 = st.targeting || {}, want = adsetTargeting(c, d);
+      log(`• ${c.name}: зараз вік ${t0.age_min}–${t0.age_max}${t0.age_range ? ' (age_range ' + JSON.stringify(t0.age_range) + ')' : ''}, країни ${(t0.geo_locations && t0.geo_locations.countries || []).join(',')}, automation ${JSON.stringify(t0.targeting_automation || null)}, оптимізація ${st.optimization_goal}`);
+      const t = { ...t0, age_min: want.age_min, age_max: want.age_max, geo_locations: want.geo_locations, targeting_automation: { advantage_audience: 0 } };
+      delete t.age_range;
+      if (want.locales) t.locales = want.locales; else delete t.locales;
+      await g.post(`/${st.id}`, { targeting: t, ...(mode === 'targeting' ? {} : { execution_options: ['validate_only'] }) });
+      log(`  → вік ${t.age_min}–${t.age_max}, країни ${t.geo_locations.countries.join(',')}, розширення аудиторії вимкнено — ${mode === 'targeting' ? 'застосовано ✓' : 'перевірено ✓ (нічого не змінено)'}`);
+      out.push({ campaign: c.name, adset: st.id, applied: mode === 'targeting' });
+    }
+    return { discovered: d, report: out };
+  }
   if (mode === 'launch') {   // увімкнути кампанію цілком (кампанія, група «_all», її оголошення зі специфікації) — лише на прохання власника, лише кампанії з поля campaigns
     if (!only.length) throw new Error('Вкажіть кампанію в полі campaigns');
     const out = [];

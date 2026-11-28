@@ -46,8 +46,8 @@ const sets = posts.filter(c => c.p === '/act_42/adsets'); assert.equal(sets.leng
 const t0 = JSON.parse(sets[0].body.targeting), t1 = JSON.parse(sets[1].body.targeting);
 assert.equal(sets[0].body.optimization_goal, 'LANDING_PAGE_VIEWS'); assert.equal(sets[0].body.status, 'PAUSED');
 assert.equal(sets[0].body.dsa_beneficiary, undefined, 'Україна: без полів DSA'); assert.equal(sets[1].body.dsa_beneficiary, 'ReeAdvent'); assert.equal(sets[1].body.dsa_payor, 'ReeAdvent');
-assert.deepEqual(t0.geo_locations.countries, ['UA']); assert.equal(t0.age_min, 22); assert.equal(t0.age_max, 45); assert.ok(!t0.publisher_platforms.includes('audience_network'));
-assert.deepEqual(t0.excluded_custom_audiences, [{ id: 'aud9' }]); assert.equal(t0.locales, undefined); assert.deepEqual(t1.locales, [52]); assert.equal(t1.geo_locations.countries.length, 9);
+assert.deepEqual(t0.geo_locations.countries, ['UA']); assert.equal(t0.age_min, 25); assert.equal(t0.age_max, 45); assert.ok(!t0.publisher_platforms.includes('audience_network'));
+assert.deepEqual(t0.excluded_custom_audiences, [{ id: 'aud9' }]); assert.equal(t0.locales, undefined); assert.deepEqual(t1.locales, [52]); assert.equal(t1.geo_locations.countries.length, 7);
 const crs = posts.filter(c => c.p === '/act_42/adcreatives'); assert.equal(crs.length, 10);
 const reel = JSON.parse(crs[0].body.object_story_spec); assert.equal(reel.video_data.video_id, 'v1'); assert.equal(reel.instagram_user_id, 'ig1'); assert.equal(reel.video_data.call_to_action.value.link, 'https://reeadvent.fun/?utm_source=meta&utm_medium=paid&utm_campaign=ua_cold&utm_content=reel1');
 const car = JSON.parse(crs[1].body.object_story_spec); assert.equal(car.link_data.child_attachments.length, 5); assert.ok(car.link_data.child_attachments.every(a => a.image_hash));

@@ -74,7 +74,7 @@
       "countries": [
         "UA"
       ],
-      "age_min": 22,
+      "age_min": 25,
       "age_max": 45,
       "locales": [],
       "ads": [
@@ -93,13 +93,11 @@
         "DE",
         "CZ",
         "SK",
-        "IE",
-        "NL",
         "IT",
         "ES",
         "LT"
       ],
-      "age_min": 22,
+      "age_min": 25,
       "age_max": 45,
       "locales": [
         "Ukrainian"
