@@ -1,0 +1,39 @@
+name: Озвучка (чернетка голосу)
+
+# Синтезує український голос для чернетки озвучки й зберігає mp3 як артефакт запуску. Нічого не змінює на сайті.
+on:
+  workflow_dispatch:
+    inputs:
+      text:
+        description: 'Текст (SSML-паузи не потрібні: «...» дає паузу)'
+        required: true
+      voice:
+        description: 'Голос'
+        required: false
+        default: 'uk-UA-OstapNeural'
+      rate:
+        description: 'Швидкість, напр. -12%'
+        required: false
+        default: '-12%'
+      pitch:
+        description: 'Висота, напр. -10Hz'
+        required: false
+        default: '-10Hz'
+
+jobs:
+  tts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: pip install -q edge-tts
+      - env:
+          T: ${{ github.event.inputs.text }}
+          V: ${{ github.event.inputs.voice }}
+          R: ${{ github.event.inputs.rate }}
+          P: ${{ github.event.inputs.pitch }}
+        run: edge-tts --voice "$V" --rate="$R" --pitch="$P" --text "$T" --write-media voice.mp3 && ls -la voice.mp3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice
+          path: voice.mp3
+          retention-days: 3
