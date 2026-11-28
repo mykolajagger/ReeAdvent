@@ -109,8 +109,20 @@ function showPrice(finalKop) {
   const u = $('#until'); u.hidden = !(saleUntil && was); if (saleUntil && was) { const [y, m, d] = saleUntil.split('-').map(Number), ds = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(LG() === 'en' ? 'en-GB' : 'uk-UA', { day: 'numeric', month: 'long', timeZone: 'UTC' }); u.textContent = LG() === 'en' ? `Offer valid until ${ds}` : `Ціна діє до ${ds}`; }
   $('#price').textContent = money(finalKop);
   productLd(basePrice, cur.code, saleUntil);
+  heroPrice();
   fxNote(finalKop);
   $('#ob').textContent = finalKop === 0 ? tl('f_free') : tl('f_pay');
+}
+// Ціна на першому екрані: акційна, перекреслена стандартна, знижка й дата закінчення (з налаштувань в адмінці)
+function heroPrice() {
+  const box = document.getElementById('hp'); if (!box || basePrice == null) return;
+  const now = Math.round(basePrice * 100), was = wasPrice ? Math.round(wasPrice * 100) : 0, en = LG() === 'en';
+  $('#hpNow').textContent = money(now);
+  $('#hpWas').textContent = was > now ? money(was) : ''; $('#hpWas').hidden = !(was > now);
+  const pct = was > now ? Math.round((1 - now / was) * 100) : 0; $('#hpDisc').textContent = pct ? '−' + pct + '%' : ''; $('#hpDisc').hidden = !pct;
+  let u = '';
+  if (saleUntil && was > now) { const [y, m, d] = saleUntil.split('-').map(Number); u = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(en ? 'en-GB' : 'uk-UA', { day: 'numeric', month: 'long', timeZone: 'UTC' }); u = en ? ` · sale price until ${u}` : ` · акційна ціна до ${u}`; }
+  $('#hpUntil').textContent = u; box.hidden = false;
 }
 const useConfig = c => { cur = c.currency || cur; basePrice = c.price; uahPerEur = Number(c.uahPerEur) || null; wasPrice = Number(c.was) > Number(c.price) ? Number(c.was) : null; saleUntil = c.saleUntil || null; };
 const curFinal = () => promoOk ? promoOk.finalKop : Math.round(basePrice * 100);
@@ -268,3 +280,4 @@ function productLd(basePrice, code, saleUntil) {
   let el = document.getElementById('ld-product'); if (!el) { el = document.createElement('script'); el.type = 'application/ld+json'; el.id = 'ld-product'; document.head.appendChild(el); }
   el.textContent = JSON.stringify(d);
 }
+
