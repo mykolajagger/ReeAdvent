@@ -237,3 +237,19 @@ footer a{color:var(--muted);margin:0 10px}
 /* плаваюча кнопка над банером cookies */
 .scta{bottom:calc(12px + env(safe-area-inset-bottom) + var(--ck-h, 0px))}
 @media(min-width:900px){.scta{bottom:calc(28px + var(--ck-h, 0px))}}
+
+/* ціна на першому екрані */
+.hp{display:flex;flex-direction:column;gap:4px;align-items:center}
+@media(min-width:900px){.hero2 .hp{align-items:flex-start}}
+.hp-row{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;justify-content:center}
+.hp-now{font:500 46px/1 var(--head);color:var(--gold);font-variant-numeric:lining-nums}
+.hp-was{font:500 20px var(--body);color:var(--muted);text-decoration-color:#e8777fcc;text-decoration-thickness:2px}
+.hp-disc{border:1px solid #e8777f88;background:#e8777f1f;color:#f3a3a8;border-radius:99px;padding:3px 10px;font:600 13px var(--body);align-self:center}
+.hp-sub{font-size:13px;color:var(--muted);letter-spacing:.02em}
+.hp-until{color:#f3c9a0}
+.hp[hidden],.hp [hidden]{display:none!important}
+
+.scta-p{font-size:12px;color:var(--muted)}.scta-p s{text-decoration-color:#e8777fcc;text-decoration-thickness:2px}.scta-p b{font:600 12px var(--body);color:#f3a3a8}
+@media(max-width:400px){.scta .btn{padding:11px 14px;font-size:13px}}
+.scta-t{overflow:hidden}.scta-cd,.scta-p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:380px){.scta .btn{font-size:12.5px;padding:11px 12px}.scta{padding-left:14px;gap:8px}}
