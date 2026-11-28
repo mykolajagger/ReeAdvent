@@ -1,0 +1,46 @@
+/* Сторінки після оплати: налаштування календаря (setup.html) і подарункове запрошення (gift.html) */
+.brand{display:block;text-align:center;font:500 26px var(--head);color:var(--gold2);text-decoration:none;letter-spacing:.04em;margin:-20px 0 26px}
+.sf{display:grid;gap:16px;text-align:left}
+.f2{display:grid;gap:12px}
+@media(min-width:560px){.f2{grid-template-columns:1fr 1fr}}
+.fld label{display:block;font:600 11px var(--body);letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:7px}
+.fld input{width:100%;box-sizing:border-box;min-width:0;max-width:100%;padding:13px 15px;border-radius:12px;border:1px solid var(--line);background:#ffffff08;color:var(--ink);font:500 16px var(--body)}
+.fld input:focus{outline:none;border-color:var(--gold)}
+.fld small{color:var(--muted);font-size:12px;display:block;margin-top:5px}
+.fld input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-height:50px;text-align:left;line-height:1.3}
+.fld input[type=date]::-webkit-date-and-time-value{text-align:left;margin:0}
+.fld input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.8) sepia(.4)}
+.fld[hidden],.gnote[hidden]{display:none}
+.combo{position:relative}
+.cbx{position:absolute;z-index:30;left:0;right:0;top:calc(100% - 2px);margin:4px 0 0;padding:4px;list-style:none;max-height:260px;overflow:auto;background:#161722;border:1px solid #ffffff2b;border-radius:12px;box-shadow:0 18px 40px rgba(0,0,0,.55)}
+.cbx[hidden]{display:none}
+.cbx li{padding:9px 12px;border-radius:8px;cursor:pointer;font-size:15px;display:flex;justify-content:space-between;gap:10px}
+.cbx li small{color:var(--muted);font-size:12px;margin:0;white-space:nowrap}
+.cbx li.on,.cbx li:hover{background:#d6b46a22}
+.cbx li.none{cursor:default;color:var(--muted)}
+.cbx mark{background:transparent;color:var(--gold2);font-weight:600}
+.modes{display:grid;gap:10px}
+@media(min-width:560px){.modes{grid-template-columns:1fr 1fr}}
+.mode{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;background:#ffffff05;transition:border-color .2s,background .2s}
+.mode input{margin-top:3px;accent-color:var(--gold);width:18px;height:18px;flex:none}
+.mode b{display:block;font:500 20px var(--head);color:var(--ink)}.mode small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:2px}
+.mode:has(input:checked){border-color:var(--gold);background:#d6b46a14}
+.gnote{margin:0;padding:12px 14px;border-radius:12px;background:#d6b46a10;border:1px dashed #d6b46a55;font-size:13.5px;color:#e6dcc4;line-height:1.5}
+
+/* подарункове запрошення */
+.inv{position:relative;max-width:440px;margin:0 auto;padding:38px 26px 30px;border-radius:24px;text-align:center;overflow:hidden;
+  background:radial-gradient(420px 260px at 50% -10%,#d6b46a2e,transparent 70%),linear-gradient(180deg,#171622,#0e0e15);border:1px solid #d6b46a55;box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 0 0 6px #08090d,inset 0 0 0 7px #d6b46a33}
+.inv .bow{font-size:44px;line-height:1;margin-bottom:10px}
+.inv .to{font:italic 400 clamp(36px,10vw,50px)/1.05 var(--head);color:var(--gold2);margin:6px 0 4px}
+.inv .from{color:var(--muted);font-size:14px;margin:0}
+.inv .what{font:500 22px/1.3 var(--head);margin:22px 0 6px}
+.inv .date{display:inline-block;margin:6px 0 0;padding:6px 14px;border-radius:99px;border:1px solid #d6b46a55;color:var(--gold2);font:600 13px var(--body);letter-spacing:.06em}
+.inv .qr{width:168px;height:168px;margin:22px auto 8px;padding:10px;background:#f3efe6;border-radius:14px}
+.inv .qr canvas,.inv .qr img{width:100%!important;height:100%!important;display:block}
+.inv .qrh{font-size:12px;color:var(--muted);margin:0 0 18px}
+.inv .seal{margin-top:20px;font:600 10px var(--body);letter-spacing:.3em;color:#d6b46a99;text-transform:uppercase}
+.own{max-width:440px;margin:22px auto 0;display:grid;gap:12px;text-align:left}
+.own ol{margin:0;padding-left:20px;color:#cfcbc0;font-size:14px;line-height:1.6}
+.own .row{justify-content:stretch}.own .row .btn{flex:1}
+.claim{display:grid;gap:12px;max-width:360px;margin:16px auto 0;text-align:left}
+@media print{body{background:#fff}#fx,.own,.brand,.noprint{display:none!important}.inv{box-shadow:none}}

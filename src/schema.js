@@ -4,7 +4,8 @@ export const ORDER_COLUMNS = [
   ['utm_source', 'TEXT'], ['utm_medium', 'TEXT'], ['utm_campaign', 'TEXT'], ['utm_content', 'TEXT'], ['utm_term', 'TEXT'],   // 0010: джерела реклами
   ['archived_at', 'INTEGER'],                                                                                              // 0012: архів (тестові й непотрібні замовлення)
   ['currency', 'TEXT'], ['uah_rate', 'REAL'],                                                                              // 0012: валюта ціни (UAH або EUR) і курс гривні на момент замовлення
-  ['inv_ccy', 'INTEGER'], ['inv_amount', 'INTEGER']                                                                        // 0012: валюта й сума виставленого рахунку Monobank
+  ['inv_ccy', 'INTEGER'], ['inv_amount', 'INTEGER'],                                                                       // 0012: валюта й сума виставленого рахунку Monobank
+  ['mode', 'TEXT'], ['setup_hash', 'TEXT'], ['setup_hash2', 'TEXT'], ['setup_at', 'INTEGER']                              // 0018: швидке замовлення (дані після оплати), режим «для нас» / «у подарунок»
 ];
 export const CAL_COLUMNS = [['test_mode', 'INTEGER']];
 export const VENUE_COLUMNS = [['first_seen', 'INTEGER']];   // 0016: коли заклад уперше з'явився в базі («нещодавно відкрились»)   // 0015: тестовий режим (вікна по черзі без очікування дат)
@@ -19,6 +20,8 @@ const TABLES = [
   // 0017: кеш подій з сайтів квитків (список міста 12 год, деталі події 7 днів)
   'CREATE TABLE IF NOT EXISTS ev_cache (k TEXT PRIMARY KEY, v TEXT NOT NULL, at INTEGER NOT NULL)',
   // 0014: анонімна воронка лендингу (денні лічильники без cookies й ідентифікаторів)
+  // 0018: запрошення партнера (режим «у подарунок»), багаторазове до закінчення строку
+  'CREATE TABLE IF NOT EXISTS invites (token_hash TEXT PRIMARY KEY, member_id TEXT NOT NULL, created_at INTEGER NOT NULL, expires_at INTEGER NOT NULL, claimed_at INTEGER)',
   'CREATE TABLE IF NOT EXISTS visit_daily (day TEXT NOT NULL, page TEXT NOT NULL, source TEXT NOT NULL, campaign TEXT NOT NULL, ev TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (day, page, source, campaign, ev))'
 ];
 const done = new WeakSet();

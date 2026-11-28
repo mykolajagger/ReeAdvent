@@ -95,9 +95,29 @@ function build(lang, { subject, title, paras, cta, url, foot, footText }) {
 }
 
 /** Лист покупцю (slot 0): ваше замовлення готове, партнеру вже надіслано запрошення. */
-export function welcomeEmail(env, name, partnerName, startDate, link, lang = 'uk', code = null) {
-  lang = L(lang); const t = T[lang].buyer;
-  return build(lang, { subject: t.subject, title: t.title(name), paras: [...t.p(partnerName, fmtDate(startDate, lang)), T[lang].link7, ...(code ? [codeLine(lang, code, 'long')] : []), T[lang].home], cta: t.cta, url: link });
+export function welcomeEmail(env, name, partnerName, startDate, link, lang = 'uk', code = null, gift = false) {
+  lang = L(lang); const t = T[lang].buyer, date = fmtDate(startDate, lang);
+  const p = gift ? (lang === 'en'
+    ? [`Thank you for your order. Your ReeAdvent is ready: 24 days of little surprises just for the two of you. The first window opens on <b>${esc(date)}</b>.`, `<b>${esc(partnerName)}</b> has not received anything from us: the gift invitation is in a separate email, so you can give it yourself. Your partner needs to open it before the start to fill in their questionnaire.`]
+    : [`Дякуємо за замовлення. Ваш ReeAdvent готовий: 24 дні сюрпризів лише для вас двох. Перше вікно відкриється <b>${esc(date)}</b>.`, `<b>${esc(partnerName)}</b> нічого від нас не отримував(ла): подарункове запрошення в окремому листі, тож подаруйте його самі. Партнер(ка) має відкрити його до старту, щоб заповнити свою анкету.`])
+    : t.p(partnerName, date);
+  return build(lang, { subject: t.subject, title: t.title(name), paras: [...p, T[lang].link7, ...(code ? [codeLine(lang, code, 'long')] : []), T[lang].home], cta: t.cta, url: link });
+}
+/** Після оплати швидкого замовлення: посилання на налаштування календаря (імена, партнер, місто, дата). */
+export function setupEmail(env, link, lang = 'uk', mode = 'us') {
+  lang = L(lang); const en = lang === 'en';
+  return build(lang, { subject: en ? 'Payment received: set up your ReeAdvent' : 'Оплату отримано: налаштуйте свій ReeAdvent', title: en ? 'Thank you! One more minute' : 'Дякуємо! Ще одна хвилина',
+    paras: en ? ['Your payment has been received. Now tell us your names, your city and the start date: it takes about a minute.', mode === 'gift' ? 'You chose <b>a gift</b>: your partner will not get any email from us. After the setup you will receive a beautiful digital invitation to give yourself.' : 'After the setup your partner will receive an invitation to fill in their questionnaire.', 'If you have closed the page, this button opens the setup again.']
+      : ['Оплату отримано. Тепер вкажіть ваші імена, місто й дату старту: це приблизно хвилина.', mode === 'gift' ? 'Ви обрали <b>подарунок</b>: партнер(ка) не отримає від нас жодного листа. Після налаштування ви отримаєте гарне цифрове запрошення, яке подаруєте самі.' : 'Після налаштування ваш(а) партнер(ка) отримає запрошення заповнити свою анкету.', 'Якщо ви закрили сторінку, ця кнопка знову відкриє налаштування.'],
+    cta: en ? 'Set up the calendar' : 'Налаштувати календар', url: link });
+}
+/** Режим «у подарунок»: посилання на цифрове запрошення, яке покупець дарує сам. */
+export function giftReadyEmail(env, fromName, toName, giftUrl, startDate, lang = 'uk') {
+  lang = L(lang); const en = lang === 'en', date = fmtDate(startDate, lang);
+  return build(lang, { subject: en ? `Your gift for ${toName} is ready` : `Подарунок для ${toName} готовий`, title: en ? 'The gift invitation is ready' : 'Подарункове запрошення готове',
+    paras: en ? [`Here is the digital invitation for <b>${esc(toName)}</b>: show it, send it in a messenger or print it with the QR code. Your ReeAdvent starts on <b>${esc(date)}</b>.`, 'Please do not open the «Open the gift» button yourself: it is the sign-in for your partner.']
+      : [`Ось цифрове запрошення для <b>${esc(toName)}</b>: покажіть його, надішліть у месенджері або роздрукуйте з QR-кодом. Ваш ReeAdvent стартує <b>${esc(date)}</b>.`, 'Не відкривайте самі кнопку «Відкрити подарунок» у запрошенні: це вхід для вашої половинки.'],
+    cta: en ? 'Open the invitation' : 'Відкрити запрошення', url: giftUrl + '&own=1' });
 }
 /** Лист партнеру (slot 1): «[ім'я] створює для вас ваш спільний ReeAdvent». */
 export function partnerInviteEmail(env, name, buyerName, startDate, link, lang = 'uk', code = null) {

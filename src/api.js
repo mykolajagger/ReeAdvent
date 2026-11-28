@@ -17,7 +17,7 @@ import { cleanUtm, publicTrackConfig } from './ads.js';
 import { resumeValid } from './recovery.js';
 import { serveMedia } from './media.js';
 import { getFx, priceCurrency } from './currency.js';
-import { sendEmail, welcomeEmail, partnerInviteEmail, loginEmail } from './email.js';
+import { sendEmail, welcomeEmail, partnerInviteEmail, loginEmail, setupEmail, giftReadyEmail } from './email.js';
 import { runDaily, checkUnsub } from './reminders.js';
 import { json, HttpError, localDayNumber, unlockTimes, randomToken, uid, sha256, parseCookies, sessionCookie, EMAIL_RE, normEmail, cleanText, nowOf, tomorrowStr, fromDateStr, toDateStr, todayIndex, dayFor, withTestDay, windowDates, validTz, DAYS, UNLOCK_HOUR } from './util.js';
 
@@ -36,18 +36,23 @@ export async function handle(request, env) {
     const url = new URL(request.url);
     const path = url.pathname.replace(/\/+$/, '');
     const m = request.method;
+    let r0;
     if (m === 'GET' && path === '/api/config') return await configResponse(request, env);
     if (m === 'GET' && path === '/api/instagram') return json({ ok: true, handle: IG_HANDLE, posts: await instagramFeed(env), embeds: await getEmbeds(env) }, 200, { 'cache-control': 'public, max-age=600' });
     if (m === 'POST' && path === '/api/v') { let b = {}; try { b = JSON.parse(await request.text()); } catch {} return json(await recordVisit(env, request, b)); }
     if (m === 'GET' && path === '/api/track-config') return json({ ok: true, ...(await publicTrackConfig(env)) });
     if (m === 'POST' && path === '/api/orders') return await createOrder(request, env);
+    if (m === 'GET' && (r0 = path.match(/^\/api\/setup\/([\w-]+)$/))) return await setupGet(env, r0[1], url.searchParams.get('k'));
+    if (m === 'POST' && (r0 = path.match(/^\/api\/setup\/([\w-]+)$/))) return await setupPost(request, env, r0[1]);
+    if (m === 'GET' && (r0 = path.match(/^\/api\/gift\/([\w-]{20,80})$/))) return await giftInfo(env, r0[1]);
+    if (m === 'POST' && path === '/api/auth/invite') return await inviteClaim(request, env);
     if (m === 'POST' && path === '/api/promo/check') return await promoCheck(request, env);
     let r;
     if ((m === 'GET' || m === 'HEAD') && (r = path.match(/^\/api\/dl\/([a-z0-9-]{8,80}\.zip)$/))) return await serveDownload(env, r[1], m === 'HEAD');
     if (m === 'GET' && (r = path.match(/^\/api\/media\/([\w-]{8,40}(?:\.(?:jpe?g|png|mp4))?)$/i))) return await serveMedia(env, r[1]);
     if (m === 'GET' && (r = path.match(/^\/api\/orders\/([\w-]+)\/resume$/))) return await resumeOrder(request, env, r[1]);
     if (m === 'GET' && (r = path.match(/^\/api\/orders\/([\w-]+)\/status$/))) return await orderStatus(env, r[1]);
-    if (m === 'GET' && (r = path.match(/^\/api\/dev\/pay\/([\w-]+)$/))) return await devPay(env, r[1]);
+    if (m === 'GET' && (r = path.match(/^\/api\/dev\/pay\/([\w-]+)$/))) return await devPay(env, r[1], url.searchParams.get('next'));
     if (path.startsWith('/api/admin/') && path !== '/api/admin/outbox') return await handleAdmin(request, env, path, m);
     if (m === 'GET' && path === '/api/health') return await health(env);
     if (m === 'GET' && path === '/api/admin/outbox') return await adminOutbox(request, env);
@@ -102,7 +107,12 @@ async function createOrder(request, env) {
   const b = await readJson(request);
   // Антибот: якщо налаштовано секрет Turnstile, токен обов'язковий
   if (env.TURNSTILE_SECRET && !(await verifyTurnstile(env, b.turnstileToken, request.headers.get('CF-Connecting-IP')))) throw new HttpError(400, 'captcha');
-  const o = {
+  const quick = b.quick === true, mode = b.mode === 'gift' ? 'gift' : 'us';
+  const o = quick ? {
+    name_a: '', name_b: '', email_a: normEmail(b.emailA), email_b: '', city: '', region: '', payer_email: normEmail(b.emailA), start_date: '',
+    lang: b.lang === 'en' ? 'en' : 'uk', country: /^[A-Za-z]{2}$/.test(String(b.country || '')) ? String(b.country).toUpperCase() : 'UA',
+    tz: validTz(b.tz) ? b.tz : 'Europe/Kyiv'
+  } : {
     name_a: cleanText(b.nameA, 30), name_b: cleanText(b.nameB, 30),
     email_a: normEmail(b.emailA), email_b: normEmail(b.emailB),
     city: cleanText(b.city, 60), region: String(b.region || ''), payer_email: normEmail(b.payerEmail || b.emailA),
@@ -111,6 +121,8 @@ async function createOrder(request, env) {
     tz: validTz(b.tz) ? b.tz : 'Europe/Kyiv'
   };
   if (BLOCKED_COUNTRIES.includes(o.country)) throw new HttpError(400, 'country_blocked'); // оплата з цих країн неможлива
+  if (quick) { if (!EMAIL_RE.test(o.email_a)) throw new HttpError(400, 'bad_email'); if (b.age18 !== true || b.terms !== true) throw new HttpError(400, 'consent_required'); }
+  else {
   if (o.country !== 'UA') o.region = cleanText(b.region, 60) || '—';
   if ((o.country === 'UA' && OCCUPIED_REGIONS.includes(o.region)) || OCCUPIED_CITIES.includes(o.city.trim().toLowerCase())) throw new HttpError(400, 'region_occupied');
   if (!o.name_a || !o.name_b) throw new HttpError(400, 'bad_names');
@@ -123,6 +135,7 @@ async function createOrder(request, env) {
   const minStart = fromDateStr(tomorrowStr(nowOf(env), o.tz)), ds = fromDateStr(o.start_date);
   if (ds < minStart || ds > minStart + MAX_START_DAYS) throw new HttpError(400, 'bad_date');
   if (b.age18 !== true || b.terms !== true) throw new HttpError(400, 'consent_required');
+  }
   // проста антиспам-межа: не більше 5 неоплачених замовлень на одну пошту за годину
   const recent = await q1(env, "SELECT COUNT(*) AS n FROM orders WHERE email_a = ? AND status = 'pending' AND created_at > ?", o.email_a, Date.now() - 3600e3);
   if (recent.n >= 5) throw new HttpError(429, 'too_many');
@@ -137,8 +150,10 @@ async function createOrder(request, env) {
   // ціна: для України в гривнях, для інших країн єдина ціна в євро (суми в мінімальних одиницях валюти)
   const lp = await listFor(env, o.country), price = priceWith(lp.list, promo, lp.fixedScale);
   const order = { id: uid(), amount_kop: price.final, currency: lp.currency, ...o }, utm = cleanUtm(b.utm);
+  const setupKey = quick ? randomToken(24) : null;
+  if (quick) order.redirect = `${env.BASE_URL}/thanks.html?order=${order.id}&k=${setupKey}`;
   const free = price.final === 0;
-  const inv = free ? { invoiceId: 'free_' + order.id, pageUrl: `${env.BASE_URL}/thanks.html?order=${order.id}`, ccy: 980, amount: 0 } : await createInvoice(env, order, lp.uahRate);
+  const inv = free ? { invoiceId: 'free_' + order.id, pageUrl: order.redirect || `${env.BASE_URL}/thanks.html?order=${order.id}`, ccy: 980, amount: 0 } : await createInvoice(env, order, lp.uahRate);
   // курс гривні для звітів: скільки гривень справді виставлено за ціну в євро
   const uahRate = lp.currency === 'EUR' ? (price.final > 0 ? inv.amount / price.final : lp.uahRate) : 1;
   const baseArgs = [order.id, Date.now(), 'pending', price.final, price.list, price.discount, promo ? promo.code : null, promo ? promo.id : null, o.name_a, o.email_a, o.name_b, o.email_b, o.city, o.region, o.start_date, o.payer_email, inv.invoiceId, Date.now(), o.lang, o.country, o.tz];
@@ -149,6 +164,7 @@ async function createOrder(request, env) {
     await run(env, `INSERT INTO orders (id, created_at, status, amount_kop, list_kop, discount_kop, promo_code, promo_id, name_a, email_a, name_b, email_b, city, region, start_date, payer_email, invoice_id, consent_at, lang, country, tz)
     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`, ...baseArgs); }
   await ensureCity(env, o.country, o.city); // місто ставиться в пріоритетну чергу наповнення бази закладів (якщо його ще немає)
+  if (quick) await run(env, 'UPDATE orders SET mode = ?, setup_hash = ? WHERE id = ?', mode, await sha256(setupKey), order.id);
   if (free) await markPaid(env, order.id); // 100% знижка: календар створюється одразу, без оплати
   return json({ ok: true, orderId: order.id, payUrl: inv.pageUrl, free, amountKop: price.final, currency: lp.currency });
 }
@@ -167,7 +183,7 @@ async function promoCheck(request, env) {
 async function orderStatus(env, id) {
   const o = await q1(env, 'SELECT * FROM orders WHERE id = ?', id);
   if (!o) throw new HttpError(404, 'not_found');
-  return json({ ok: true, status: o.status, ...(o.status === 'paid' ? { value: Math.round(o.amount_kop) / 100, currency: o.currency || 'UAH' } : {}) });
+  return json({ ok: true, status: o.status, ...(needsSetup(o) ? { setup: true } : {}), ...(o.status === 'paid' ? { value: Math.round(o.amount_kop) / 100, currency: o.currency || 'UAH' } : {}) });
 }
 
 /** Діагностика налаштувань. Працює лише коли ввімкнено DEBUG=1; секрети не показує. */
@@ -195,10 +211,10 @@ async function adminOutbox(request, env) {
   return json({ ok: true, rows });
 }
 
-async function devPay(env, id) {
+async function devPay(env, id, next) {
   if (env.PAYMENT_MODE === 'monobank') throw new HttpError(404, 'not_found');
   await markPaid(env, id);
-  return new Response(null, { status: 302, headers: { Location: `/thanks.html?order=${id}` } });
+  return new Response(null, { status: 302, headers: { Location: next && next.startsWith(env.BASE_URL + '/thanks.html?') ? next : `/thanks.html?order=${id}` } });
 }
 
 /** Відновлення оплати за посиланням із листа: перевіряє підпис, створює новий інвойс і перенаправляє на сторінку оплати. */
@@ -254,23 +270,8 @@ export async function markPaid(env, orderId) {
   const upd = await run(env, "UPDATE orders SET status = 'paid', paid_at = ? WHERE id = ? AND status = 'pending'", Date.now(), orderId);
   if (!upd.meta?.changes) return; // уже оплачено (повторний вебхук)
   if (o.promo_id) await run(env, 'UPDATE promo_codes SET used_count = used_count + 1 WHERE id = ?', o.promo_id);
-  // обрана дата; якщо оплатили запізно і вона вже минула — стартуємо завтра
-  const tz = o.tz || 'Europe/Kyiv', lang = o.lang || 'uk', tomorrow = tomorrowStr(nowOf(env), tz);
-  const startDate = fromDateStr(o.start_date) >= fromDateStr(tomorrow) ? o.start_date : tomorrow;
-  const calId = uid(), now = Date.now();
-  const mA = uid(), mB = uid();
-  await env.DB.batch([
-    env.DB.prepare('INSERT INTO calendars (id, order_id, created_at, city, region, start_date, lang, tz, country) VALUES (?,?,?,?,?,?,?,?,?)').bind(calId, orderId, now, o.city, o.region, startDate, lang, tz, o.country || 'UA'),
-    env.DB.prepare('INSERT INTO members (id, calendar_id, email, slot, suggested_name) VALUES (?,?,?,?,?)').bind(mA, calId, o.email_a, 0, o.name_a),
-    env.DB.prepare('INSERT INTO members (id, calendar_id, email, slot, suggested_name) VALUES (?,?,?,?,?)').bind(mB, calId, o.email_b, 1, o.name_b)
-  ]);
-  // покупцю — підтвердження; партнеру — запрошення «[ім'я] створює для вас ваш спільний ReeAdvent»
-  const linkA = await issueLoginLink(env, mA, WELCOME_TTL), linkB = await issueLoginLink(env, mB, WELCOME_TTL);
-  const codeA = await issueLoginCode(env, mA, WELCOME_TTL), codeB = await issueLoginCode(env, mB, WELCOME_TTL);
-  const mailA = welcomeEmail(env, o.name_a, o.name_b, startDate, linkA, lang, codeA), mailB = partnerInviteEmail(env, o.name_b, o.name_a, startDate, linkB, lang, codeB);
-  // збій пошти не має ламати підтвердження оплати (повторний вебхук уже нічого не надішле): помилка потрапляє в журнал «Комунікації», доступ можна надіслати повторно
-  try { await sendEmail(env, o.email_a, mailA.subject, mailA.html, mailA.text, { meta: { kind: 'welcome', orderId, memberId: mA, startDate } }); } catch (e) { console.error('welcome email failed', e && e.message); }
-  try { await sendEmail(env, o.email_b, mailB.subject, mailB.html, mailB.text, { meta: { kind: 'partner_invite', orderId, memberId: mB, startDate } }); } catch (e) { console.error('partner invite failed', e && e.message); }
+  if (needsSetup(o)) return sendSetupEmail(env, o);   // швидке замовлення: календар створюється після налаштування
+  await createCalendar(env, o, { gift: o.mode === 'gift' });
 }
 
 // ---------- Авторизація (посилання на пошту) ----------
@@ -423,9 +424,10 @@ async function mark(request, env, mem) {
 // ---------- Повторна відправка доступу (кнопка на сторінці «Дякуємо») ----------
 async function orderResend(env, id) {
   if (!(await rateLimit(env, 'oresend:' + id, 3, 3600))) throw new HttpError(429, 'too_many');
-  const o = await q1(env, 'SELECT id, paid_at, refunded_at, name_a, name_b, lang FROM orders WHERE id = ?', id);
+  const o = await q1(env, 'SELECT * FROM orders WHERE id = ?', id);
   if (!o) throw new HttpError(404, 'not_found');
   if (!o.paid_at || o.refunded_at) throw new HttpError(409, 'not_paid');
+  if (needsSetup(o)) { await sendSetupEmail(env, o); return json({ ok: true }); }
   const cal = await q1(env, 'SELECT id, start_date FROM calendars WHERE order_id = ?', id);
   const mem = cal && await q1(env, 'SELECT id, email FROM members WHERE calendar_id = ? AND slot = 0', cal.id);
   if (!mem) throw new HttpError(409, 'not_ready');
@@ -582,4 +584,119 @@ export async function serveDownload(env, name, head = false) {
   const o = head ? await env.MEDIA.head('dl/' + name) : await env.MEDIA.get('dl/' + name);
   if (!o) return new Response('not found', { status: 404 });
   return new Response(head ? null : o.body, { headers: { 'content-type': 'application/zip', 'content-length': String(o.size), 'content-disposition': `attachment; filename="${name}"`, 'cache-control': 'private, max-age=0', 'x-robots-tag': 'noindex' } });
+}
+
+// ---------- Швидке замовлення: до оплати лише пошта; імена, партнер, місто й дата — на сторінці налаштування після оплати ----------
+// Режими: us — «для нас» (партнер отримує запрошення поштою); gift — «у подарунок» (партнеру листа немає, покупець отримує цифрове запрошення й дарує сам).
+const INVITE_TTL = 120 * 864e5;
+const isQuick = o => !!o.setup_hash;
+const needsSetup = o => isQuick(o) && !o.setup_at;
+async function setupKeyOk(o, k) {
+  if (!o || !k || typeof k !== 'string' || k.length < 20) return false;
+  const h = await sha256(k);
+  return h === o.setup_hash || (!!o.setup_hash2 && h === o.setup_hash2);
+}
+export async function sendSetupEmail(env, o) {
+  const key = randomToken(24);
+  await run(env, 'UPDATE orders SET setup_hash2 = ? WHERE id = ?', await sha256(key), o.id);
+  const link = `${env.BASE_URL}/setup.html?o=${encodeURIComponent(o.id)}&k=${key}`, mail = setupEmail(env, link, o.lang || 'uk', o.mode);
+  try { await sendEmail(env, o.email_a, mail.subject, mail.html, mail.text, { meta: { kind: 'setup', orderId: o.id } }); } catch (e) { console.error('setup email failed', e && e.message); }
+}
+export async function issueInvite(env, memberId) {
+  const token = randomToken(32);
+  await run(env, 'INSERT INTO invites (token_hash, member_id, created_at, expires_at) VALUES (?,?,?,?)', await sha256(token), memberId, Date.now(), Date.now() + INVITE_TTL);
+  return token;
+}
+/** Календар і учасники для оплаченого замовлення. gift: партнеру листа немає, повертається токен запрошення. */
+export async function createCalendar(env, o, { gift = false } = {}) {
+  const tz = o.tz || 'Europe/Kyiv', lang = o.lang || 'uk', tomorrow = tomorrowStr(nowOf(env), tz);
+  const startDate = fromDateStr(o.start_date) >= fromDateStr(tomorrow) ? o.start_date : tomorrow;
+  const calId = uid(), now = Date.now(), mA = uid(), mB = uid();
+  await env.DB.batch([
+    env.DB.prepare('INSERT INTO calendars (id, order_id, created_at, city, region, start_date, lang, tz, country) VALUES (?,?,?,?,?,?,?,?,?)').bind(calId, o.id, now, o.city, o.region, startDate, lang, tz, o.country || 'UA'),
+    env.DB.prepare('INSERT INTO members (id, calendar_id, email, slot, suggested_name) VALUES (?,?,?,?,?)').bind(mA, calId, o.email_a, 0, o.name_a),
+    env.DB.prepare('INSERT INTO members (id, calendar_id, email, slot, suggested_name) VALUES (?,?,?,?,?)').bind(mB, calId, o.email_b || '', 1, o.name_b)
+  ]);
+  const linkA = await issueLoginLink(env, mA, WELCOME_TTL), codeA = await issueLoginCode(env, mA, WELCOME_TTL);
+  const mailA = welcomeEmail(env, o.name_a, o.name_b, startDate, linkA, lang, codeA, gift);
+  try { await sendEmail(env, o.email_a, mailA.subject, mailA.html, mailA.text, { meta: { kind: 'welcome', orderId: o.id, memberId: mA, startDate } }); } catch (e) { console.error('welcome email failed', e && e.message); }
+  let invite = null;
+  if (gift) {
+    invite = await issueInvite(env, mB);
+    const giftUrl = `${env.BASE_URL}/gift.html?t=${invite}`, mail = giftReadyEmail(env, o.name_a, o.name_b, giftUrl, startDate, lang);
+    try { await sendEmail(env, o.email_a, mail.subject, mail.html, mail.text, { meta: { kind: 'gift_ready', orderId: o.id, memberId: mB } }); } catch (e) { console.error('gift email failed', e && e.message); }
+  } else if (o.email_b) {
+    const linkB = await issueLoginLink(env, mB, WELCOME_TTL), codeB = await issueLoginCode(env, mB, WELCOME_TTL);
+    const mailB = partnerInviteEmail(env, o.name_b, o.name_a, startDate, linkB, lang, codeB);
+    try { await sendEmail(env, o.email_b, mailB.subject, mailB.html, mailB.text, { meta: { kind: 'partner_invite', orderId: o.id, memberId: mB, startDate } }); } catch (e) { console.error('partner invite failed', e && e.message); }
+  }
+  return { calId, memberA: mA, memberB: mB, startDate, invite };
+}
+async function setupGet(env, id, k) {
+  const o = await q1(env, 'SELECT * FROM orders WHERE id = ?', id);
+  if (!o || !(await setupKeyOk(o, k))) throw new HttpError(404, 'not_found');
+  const tz = 'Europe/Kyiv', min = tomorrowStr(nowOf(env), tz);
+  return json({ ok: true, paid: o.status === 'paid', done: !!o.setup_at, mode: o.mode || 'us', email: o.email_a, country: o.country || 'UA', lang: o.lang || 'uk',
+    minStart: min, maxStart: toDateStr(fromDateStr(min) + MAX_START_DAYS) });
+}
+async function setupPost(request, env, id) {
+  const b = await readJson(request);
+  const o = await q1(env, 'SELECT * FROM orders WHERE id = ?', id);
+  if (!o || !(await setupKeyOk(o, b.k))) throw new HttpError(404, 'not_found');
+  if (o.status !== 'paid') throw new HttpError(409, 'not_paid');
+  if (o.setup_at) throw new HttpError(409, 'already_done');
+  if (!(await rateLimit(env, 'setup:' + id, 20, 3600))) throw new HttpError(429, 'too_many');
+  const mode = b.mode === 'gift' ? 'gift' : 'us';
+  const s = {
+    name_a: cleanText(b.nameA, 30), name_b: cleanText(b.nameB, 30), email_b: normEmail(b.emailB || ''),
+    city: cleanText(b.city, 60), region: String(b.region || ''), start_date: String(b.startDate || ''),
+    country: /^[A-Za-z]{2}$/.test(String(b.country || '')) ? String(b.country).toUpperCase() : (o.country || 'UA'),
+    tz: validTz(b.tz) ? b.tz : (o.tz || 'Europe/Kyiv'), lang: b.lang === 'en' ? 'en' : (o.lang || 'uk')
+  };
+  if (BLOCKED_COUNTRIES.includes(s.country)) throw new HttpError(400, 'country_blocked');
+  if (s.country !== 'UA') s.region = cleanText(b.region, 60) || '—';
+  if ((s.country === 'UA' && OCCUPIED_REGIONS.includes(s.region)) || OCCUPIED_CITIES.includes(s.city.trim().toLowerCase())) throw new HttpError(400, 'region_occupied');
+  if (!s.name_a || !s.name_b) throw new HttpError(400, 'bad_names');
+  if (mode === 'us' && !s.email_b) throw new HttpError(400, 'bad_email');
+  if (s.email_b && !EMAIL_RE.test(s.email_b)) throw new HttpError(400, 'bad_email');
+  if (s.email_b && s.email_b === o.email_a) throw new HttpError(400, 'same_email');
+  if (!s.city) throw new HttpError(400, 'bad_city');
+  if (s.country === 'UA' && !REGIONS.includes(s.region)) throw new HttpError(400, 'bad_region');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(s.start_date) || toDateStr(fromDateStr(s.start_date)) !== s.start_date) throw new HttpError(400, 'bad_date');
+  const minStart = fromDateStr(tomorrowStr(nowOf(env), s.tz)), ds = fromDateStr(s.start_date);
+  if (ds < minStart || ds > minStart + MAX_START_DAYS) throw new HttpError(400, 'bad_date');
+  const upd = await run(env, `UPDATE orders SET name_a = ?, name_b = ?, email_b = ?, city = ?, region = ?, start_date = ?, country = ?, tz = ?, lang = ?, mode = ?, setup_at = ? WHERE id = ? AND setup_at IS NULL`,
+    s.name_a, s.name_b, s.email_b, s.city, s.region, s.start_date, s.country, s.tz, s.lang, mode, Date.now(), id);
+  if (!upd.meta?.changes) throw new HttpError(409, 'already_done');
+  const cal = await createCalendar(env, { ...o, ...s, mode }, { gift: mode === 'gift' });
+  // покупець одразу потрапляє у свій календар (анкета): сесія без окремого входу
+  const sess = randomToken(32);
+  await run(env, 'INSERT INTO sessions (token_hash, member_id, expires_at) VALUES (?,?,?)', await sha256(sess), cal.memberA, Date.now() + SESSION_TTL);
+  return json({ ok: true, mode, startDate: cal.startDate, giftUrl: cal.invite ? `/gift.html?t=${cal.invite}&own=1` : null }, 200, { 'set-cookie': sessionCookie(sess, SESSION_TTL / 1000, env.DEV !== '1') });
+}
+async function inviteRow(env, token) {
+  if (!token || typeof token !== 'string' || token.length < 20) return null;
+  const r = await q1(env, `SELECT i.*, m.email, m.suggested_name, m.calendar_id, c.start_date, c.lang, o.name_a, o.refunded_at FROM invites i JOIN members m ON m.id = i.member_id JOIN calendars c ON c.id = m.calendar_id JOIN orders o ON o.id = c.order_id WHERE i.token_hash = ?`, await sha256(token));
+  return r && r.expires_at > Date.now() && !r.refunded_at ? r : null;
+}
+async function giftInfo(env, token) {
+  const r = await inviteRow(env, token); if (!r) throw new HttpError(404, 'not_found');
+  return json({ ok: true, from: r.name_a, to: r.suggested_name, startDate: r.start_date, lang: r.lang || 'uk', needsEmail: !r.email });
+}
+/** Партнер відкриває подарунок: за потреби вводить свою пошту, отримує сесію. Посилання діє багаторазово до закінчення строку. */
+async function inviteClaim(request, env) {
+  const b = await readJson(request);
+  const r = await inviteRow(env, String(b.token || ''));
+  if (!r) throw new HttpError(401, 'bad_token');
+  if (!r.email) {
+    const email = normEmail(b.email || '');
+    if (!EMAIL_RE.test(email)) return json({ ok: false, needsEmail: true }, 200);
+    const other = await q1(env, 'SELECT email FROM members WHERE calendar_id = ? AND id != ?', r.calendar_id, r.member_id);
+    if (other && other.email === email) throw new HttpError(400, 'same_email');
+    await run(env, "UPDATE members SET email = ? WHERE id = ? AND email = ''", email, r.member_id);
+  }
+  await run(env, 'UPDATE invites SET claimed_at = COALESCE(claimed_at, ?) WHERE token_hash = ?', Date.now(), await sha256(String(b.token)));
+  const sess = randomToken(32);
+  await run(env, 'INSERT INTO sessions (token_hash, member_id, expires_at) VALUES (?,?,?)', await sha256(sess), r.member_id, Date.now() + SESSION_TTL);
+  return json({ ok: true }, 200, { 'set-cookie': sessionCookie(sess, SESSION_TTL / 1000, env.DEV !== '1') });
 }

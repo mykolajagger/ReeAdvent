@@ -253,3 +253,14 @@ footer a{color:var(--muted);margin:0 10px}
 @media(max-width:400px){.scta .btn{padding:11px 14px;font-size:13px}}
 .scta-t{overflow:hidden}.scta-cd,.scta-p{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media(max-width:380px){.scta .btn{font-size:12.5px;padding:11px 12px}.scta{padding-left:14px;gap:8px}}
+
+/* швидке замовлення: режим і пошта */
+.modes{display:grid;gap:10px}
+@media(min-width:560px){.modes{grid-template-columns:1fr 1fr}}
+.mode{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;background:#ffffff05;transition:border-color .2s,background .2s}
+.mode input{margin-top:3px;accent-color:var(--gold);width:18px;height:18px;flex:none}
+.mode b{display:block;font:500 20px var(--head);color:var(--ink)}.mode small{display:block;font-size:12.5px;color:var(--muted);line-height:1.35;margin-top:2px}
+.mode:has(input:checked){border-color:var(--gold);background:#d6b46a14}
+.cline{margin:-4px 0 0;font-size:13px;color:var(--muted)}.cline b{color:var(--ink);font-weight:600}
+.lnk{background:none;border:0;padding:0;color:var(--gold2);font:inherit;text-decoration:underline;cursor:pointer}
+.cwrap[hidden]{display:none}

@@ -3,7 +3,7 @@
 const $ = s => document.querySelector(s);
 const LG = () => window.LANG.get(), t = (k, v) => window.LANG.t(k, v);
 // українські тексти для підписів, які змінюються з коду (у словнику lang.js лише англійська, а t() в українській версії повертає ключ)
-const UK_TXT = { f_pay: 'Перейти до оплати', f_free: 'Отримати безкоштовно', f_region: 'Регіон або штат' }, tl = k => (LG() === 'en' ? t(k) : UK_TXT[k] || t(k));
+const UK_TXT = { f_pay: 'Купити календар', f_free: 'Отримати безкоштовно', f_region: 'Регіон або штат' }, tl = k => (LG() === 'en' ? t(k) : UK_TXT[k] || t(k));
 
 /* ---------- Демо-вікна ---------- */
 let revealed = {};
@@ -67,20 +67,23 @@ const cityItems = () => {
   return rows.map(c => ({ label: (isUA() && LG() === 'uk' && c[4]) ? c[4] : c[0], name: c[0], region: c[1], keys: [c[0], c[4]].filter(Boolean), hint: regionItem ? '' : (geo.r.find(r => r[0] === c[1]) ? regionLabel(geo.r.find(r => r[0] === c[1])) : '') }));
 };
 const cCombo = combo(cIn, $('#country-list'), countryItems, { onPick: it => selectCountry(it.code) });
-const rCombo = combo(rIn, $('#region-list'), regionItems, { onPick: it => { regionItem = it; if (yIn.value && !cityItems().some(c => norm(c.label) === norm(yIn.value))) { yIn.value = ''; yCombo.reset(); } }, onFree: v => { if (!v) regionItem = null; } });
-const yCombo = combo(yIn, $('#city-list'), cityItems, { minChars: 1, onPick: it => { if (!regionItem && it.region && geo) { const r = geo.r.find(x => x[0] === it.region); if (r) { regionItem = { code: r[0], label: regionLabel(r), value: isUA() ? (r[2] || r[1]) : r[1] }; rCombo.set(regionItem); } } } });
+const NOOP = { reset() {}, set() {}, getPicked: () => null };
+const rCombo = !rIn ? NOOP : combo(rIn, $('#region-list'), regionItems, { onPick: it => { regionItem = it; if (yIn.value && !cityItems().some(c => norm(c.label) === norm(yIn.value))) { yIn.value = ''; yCombo.reset(); } }, onFree: v => { if (!v) regionItem = null; } });
+const yCombo = !yIn ? NOOP : combo(yIn, $('#city-list'), cityItems, { minChars: 1, onPick: it => { if (!regionItem && it.region && geo) { const r = geo.r.find(x => x[0] === it.region); if (r) { regionItem = { code: r[0], label: regionLabel(r), value: isUA() ? (r[2] || r[1]) : r[1] }; rCombo.set(regionItem); } } } });
 
 async function selectCountry(code) {
   countryCode = code; regionItem = null; geo = null; rCombo.reset(); yCombo.reset();
   const my = ++geoReq;
-  $('#rlabel').textContent = code === 'UA' ? (LG() === 'en' ? 'Region' : 'Область') : tl('f_region');
+  if ($('#rlabel')) $('#rlabel').textContent = code === 'UA' ? (LG() === 'en' ? 'Region' : 'Область') : tl('f_region');
+  if ($('#cname')) $('#cname').textContent = dn().of(code) || code;
   try { const r = await fetch(`/geo/${code}.json`); if (r.ok && my === geoReq) geo = await r.json(); } catch {}
   loadCurrency(code);
 }
 function refreshLabels() {
   const keepCountry = countryCode; if (keepCountry) cCombo.set({ code: keepCountry, label: dn().of(keepCountry) || keepCountry });
   if (regionItem && geo) { const r = geo.r.find(x => x[0] === regionItem.code); if (r) { regionItem.label = regionLabel(r); rCombo.set(regionItem); } }
-  $('#rlabel').textContent = countryCode === 'UA' ? (LG() === 'en' ? 'Region' : 'Область') : tl('f_region');
+  if ($('#rlabel')) $('#rlabel').textContent = countryCode === 'UA' ? (LG() === 'en' ? 'Region' : 'Область') : tl('f_region');
+  if ($('#cname') && countryCode) $('#cname').textContent = dn().of(countryCode) || countryCode;
 }
 
 /* ---------- Ціна: для України в гривнях, для інших країн єдина ціна в євро (задається в адмінці) ---------- */
@@ -163,7 +166,8 @@ function initTurnstileLang() { if (tsOn && window.turnstile) renderTurnstile(); 
 const iso = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const t0 = new Date(); t0.setDate(t0.getDate() + 1); const t1 = new Date(t0); t1.setDate(t1.getDate() + 90);
 const DEFAULT_START = '2026-12-01'; // дата старту за замовчуванням: початок адвенту. Коли вона вже минула або поза межами дозволеного, ставимо завтра
-$('#startDate').min = iso(t0); $('#startDate').max = iso(t1); $('#startDate').value = iso(t0) <= DEFAULT_START && DEFAULT_START <= iso(t1) ? DEFAULT_START : iso(t0);
+if ($('#startDate')) { $('#startDate').min = iso(t0); $('#startDate').max = iso(t1); $('#startDate').value = iso(t0) <= DEFAULT_START && DEFAULT_START <= iso(t1) ? DEFAULT_START : iso(t0); }
+if ($('#cchg')) $('#cchg').addEventListener('click', () => { $('#cwrap').hidden = false; $('#cchg').hidden = true; const c = $('#country'); c.value = ''; c.focus(); });
 renderDemo();
 fetch('/api/config').then(r => r.json()).then(async c => {
   useConfig(c);
@@ -188,12 +192,11 @@ $('#of').addEventListener('submit', async e => {
   e.preventDefault();
   const v = id => $('#' + id).value.trim();
   if (!countryCode) return void ($('#oerr').textContent = errMsg('e_country'));
-  // область: для України — лише зі списку (значення — українська назва), для інших країн можна ввести власний текст
-  let region = regionItem && norm(regionItem.label) === norm(rIn.value) ? regionItem.value : v('region');
-  if (isUA()) { const m = regionItems().find(x => norm(x.label) === norm(rIn.value) || x.keys.some(k => norm(k) === norm(rIn.value))); if (!m) return void ($('#oerr').textContent = errMsg('bad_region')); region = m.value; }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v('emailA'))) { $('#oerr').textContent = errMsg('bad_email'); $('#emailA').focus(); return; }
+  if (!$('#age18').checked || !$('#terms').checked) return void ($('#oerr').textContent = errMsg('consent_required'));
   if (tsOn && !tsToken) { $('#oerr').textContent = LG() === 'en' ? t('e_bot') : 'Підтвердіть, що ви не бот (віджет вище).'; return; }
-  const cityPicked = yCombo.getPicked(), city = cityPicked && norm(cityPicked.label) === norm(yIn.value) ? cityPicked.label : v('city'); // назва мовою інтерфейсу: запити на мапі збігаються з мовою календаря
-  const body = { nameA: v('nameA'), nameB: v('nameB'), emailA: v('emailA'), emailB: v('emailB'), city, country: countryCode, region, startDate: $('#startDate').value, lang: LG(), tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Kyiv'),
+  const mode = (document.querySelector('input[name=mode]:checked') || {}).value === 'gift' ? 'gift' : 'us';
+  const body = { quick: true, mode, emailA: v('emailA'), country: countryCode, lang: LG(), tz: (Intl.DateTimeFormat().resolvedOptions().timeZone || 'Europe/Kyiv'),
     age18: $('#age18').checked, terms: $('#terms').checked, turnstileToken: tsToken, promo: $('#promo').value.trim(), utm: window.raUtm ? window.raUtm() : undefined };
   const btn = $('#ob'); btn.disabled = true; $('#oerr').textContent = '';
   try {

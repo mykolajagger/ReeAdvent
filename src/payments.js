@@ -12,7 +12,7 @@ async function monoCreate(env, order, amount, ccy) {
       body: JSON.stringify({
         amount, ccy,
         merchantPaymInfo: { reference: order.id, destination: 'ReeAdvent: адвент-календар для двох', basketOrder: [{ name: 'ReeAdvent — адвент-календар для двох', qty: 1, sum: amount, unit: 'шт.' }] },
-        redirectUrl: `${env.BASE_URL}/thanks.html?order=${order.id}`,
+        redirectUrl: order.redirect || `${env.BASE_URL}/thanks.html?order=${order.id}`,
         webHookUrl: `${env.BASE_URL}/api/payments/monobank/webhook`,
         validity: 3600
       })
@@ -32,7 +32,7 @@ export function invoiceAmountUah(order, uahPerEur) {
 }
 export async function createInvoice(env, order, uahPerEur = 0) {
   const amount = invoiceAmountUah(order, uahPerEur);
-  if (env.PAYMENT_MODE !== 'monobank') return { invoiceId: 'stub_' + order.id, pageUrl: `${env.BASE_URL}/api/dev/pay/${order.id}`, ccy: 980, amount };
+  if (env.PAYMENT_MODE !== 'monobank') return { invoiceId: 'stub_' + order.id, pageUrl: `${env.BASE_URL}/api/dev/pay/${order.id}${order.redirect ? '?next=' + encodeURIComponent(order.redirect) : ''}`, ccy: 980, amount };
   const u = await monoCreate(env, order, amount, 980);
   if (!u.ok) throw providerError();
   return { invoiceId: u.invoiceId, pageUrl: u.pageUrl, ccy: 980, amount };
