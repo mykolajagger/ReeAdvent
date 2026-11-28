@@ -31,7 +31,7 @@ jobs:
           V: ${{ github.event.inputs.voice }}
           R: ${{ github.event.inputs.rate }}
           P: ${{ github.event.inputs.pitch }}
-        run: edge-tts --voice "$V" --rate="$R" --pitch="$P" --text "$T" --write-media voice.mp3 && ls -la voice.mp3
+        run: edge-tts --voice "$V" --rate="$R" --pitch="$P" --text "$T" --write-media voice.mp3 && ls -la voice.mp3 && echo "B64START" && base64 -w0 voice.mp3 && echo && echo "B64END"
       - uses: actions/upload-artifact@v4
         with:
           name: voice
