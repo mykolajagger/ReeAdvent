@@ -1,7 +1,8 @@
 // Анонімна воронка лендингу без cookies: скільки сесій прийшло з кожного джерела, скільки почали заповнювати форму,
 // скільки перейшли до оплати й скільки оплатили. Зберігаються лише денні лічильники (день, сторінка, джерело, кампанія, подія):
 // жодних IP, cookies, ідентифікаторів чи адрес. Тому згода на cookies для цього не потрібна, і видно всіх відвідувачів.
-const EVENTS = ['view', 'form', 'checkout'];
+// t10 — понад 10 с на сторінці, s50 — прогорнули половину, order — побачили форму замовлення, cta — натиснули кнопку «Замовити»
+const EVENTS = ['view', 't10', 's50', 'order', 'cta', 'form', 'checkout'];
 const PAGES = { '/': 'landing', '/index.html': 'landing', '/thanks.html': 'thanks' };
 const BOT = /bot|crawl|spider|slurp|preview|facebookexternalhit|headless|lighthouse|pingdom|monitor/i;
 const tag = (v, d) => { const s = String(v || '').toLowerCase().trim().replace(/[^a-z0-9_.-]+/g, '_').slice(0, 40); return s || d; };

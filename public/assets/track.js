@@ -17,11 +17,24 @@
   const once = (k, e) => { if (ss.get(k)) return; ss.set(k, '1'); beacon(e); };
   if (!/^\/thanks/.test(location.pathname)) once('ra_v' + location.pathname, 'view');
   document.addEventListener('focusin', e => { if (e.target && e.target.closest && e.target.closest('form')) once('ra_f', 'form'); });
+  // --- Глибина на лендингу (теж без cookies): чи читають сторінку, чи доходять до форми, чи тиснуть «Замовити»
+  if (/^\/(index\.html)?$/.test(location.pathname)) {
+    let shown = 0, t0 = document.visibilityState === 'visible' ? Date.now() : 0;
+    const tick = () => { if (t0) { shown += Date.now() - t0; t0 = Date.now(); } if (shown >= 10000) { once('ra_t10', 't10'); clearInterval(iv); } };
+    const iv = setInterval(tick, 1000);
+    document.addEventListener('visibilitychange', () => { tick(); t0 = document.visibilityState === 'visible' ? Date.now() : 0; });
+    const sc = () => { const h = document.documentElement.scrollHeight - innerHeight; if (h > 0 && scrollY / h >= 0.5) { once('ra_s50', 's50'); removeEventListener('scroll', sc); } };
+    addEventListener('scroll', sc, { passive: true });
+    const watch = () => { const f = document.getElementById('of'); if (!f || !window.IntersectionObserver) return; const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { once('ra_o', 'order'); io.disconnect(); } }, { threshold: 0.25 }); io.observe(f); };
+    document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', watch) : watch();
+    document.addEventListener('click', e => { const a = e.target && e.target.closest && e.target.closest('a[href*="#order"], #sctaBtn, .scta a, .scta button'); if (a) once('ra_cta', 'cta'); }, true);
+  }
   // --- завантаження постачальників
   let cfg = null, loaded = false; const queue = [];
   const T = { uk: { t: 'Cookies і реклама', s: 'Рекламні й аналітичні — лише за згодою.', p: 'Ми використовуємо технічні cookies, а за вашої згоди ще й рекламні та аналітичні (Meta, Google), щоб вимірювати ефективність реклами.', a: 'Прийняти всі', n: 'Лише необхідні', m: 'Докладніше', open: 'Налаштування cookies' }, en: { t: 'Cookies and advertising', s: 'Ads and analytics cookies only with your consent.', p: 'We use essential cookies and, with your consent, advertising and analytics cookies (Meta, Google) to measure how our ads perform.', a: 'Accept all', n: 'Essential only', m: 'Learn more', open: 'Cookie settings' } };
   function load() {
     if (loaded || !cfg) return; loaded = true;
+    if (cfg.clarity) { (function (c, l, a, r, i, t, y) { c[a] = c[a] || function () { (c[a].q = c[a].q || []).push(arguments); }; t = l.createElement(r); t.async = 1; t.src = 'https://www.clarity.ms/tag/' + i; y = l.getElementsByTagName(r)[0]; y.parentNode.insertBefore(t, y); })(window, document, 'clarity', 'script', cfg.clarity); }
     if (cfg.meta) { !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s); }(window, document, 'script', 'https://connect.facebook.net/en_US/fbevents.js'); fbq('init', cfg.meta); fbq('track', 'PageView'); }
     const gid = cfg.ga4 || cfg.gads;
     if (gid) { const s = document.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(gid); document.head.appendChild(s); window.dataLayer = window.dataLayer || []; window.gtag = window.gtag || function () { dataLayer.push(arguments); }; gtag('js', new Date()); if (cfg.ga4) gtag('config', cfg.ga4); if (cfg.gads) gtag('config', cfg.gads); }
@@ -59,7 +72,7 @@
     lift(); el.querySelectorAll('button').forEach(b => b.addEventListener('click', () => document.documentElement.style.setProperty('--ck-h', '0px')));
   }
   function init() {
-    if (!cfg || !(cfg.meta || cfg.ga4 || cfg.gads || window.RA_GTM)) return;   // нічого не підключено: банер не потрібен
+    if (!cfg || !(cfg.meta || cfg.ga4 || cfg.gads || cfg.clarity || window.RA_GTM)) return;   // нічого не підключено: банер не потрібен
     const c = ls.get('ra_consent'); if (c === 'all') { load(); if (/^\/(index\.html)?$/.test(location.pathname)) window.raTrack('view'); } else if (!c) banner();
     const open = document.getElementById('ck-open'); if (open) { open.hidden = false; open.textContent = T[lang()].open; open.onclick = e => { e.preventDefault(); banner(); }; }
   }

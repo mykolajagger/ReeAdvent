@@ -467,7 +467,7 @@ async function renderAds(days) {
   const host = $('#adscard'); if (!host) return;
   let d; try { d = await api('GET', '/api/admin/ads?days=' + days); } catch (e) { host.innerHTML = '<h2>Реклама</h2><div class="muted">Не вдалося завантажити: ' + esc(errText(e)) + '</div>'; return; }
   const c = d.config, rp = d.report, t = rp.totals, today = new Date().toISOString().slice(0, 10), pct = c.budget ? Math.min(100, Math.round(rp.spentAllCents / 100 / c.budget * 100)) : 0;
-  const status = (c.meta ? 'піксель Meta ✅' : 'піксель Meta ⏳') + ' · ' + (c.ga4 ? 'GA4 ✅' : 'GA4 ⏳') + ' · ' + (c.gads ? 'Google Ads ✅' : 'Google Ads ⏳');
+  const status = (c.meta ? 'піксель Meta ✅' : 'піксель Meta ⏳') + ' · ' + (c.ga4 ? 'GA4 ✅' : 'GA4 ⏳') + ' · ' + (c.gads ? 'Google Ads ✅' : 'Google Ads ⏳') + ' · ' + (c.clarity ? 'Clarity ✅' : 'Clarity ⏳');
   host.innerHTML = `<h2>Реклама</h2>
   ${d.migrate ? '<div class="muted" style="color:#eb5757">Потрібне оновлення бази: виконайте SQL із файлу docs/d1-console-0010.sql у Cloudflare D1 Console (по одному рядку). До цього звіти й витрати не працюють, але ID відстеження можна вже зберегти.</div>' : ''}
   <div class="muted">Витрачено за весь час: <b>${usd(rp.spentAllCents)}</b> із бюджету <b>$${c.budget}</b> (${pct}%). Відстеження: ${status}.</div>
@@ -478,6 +478,7 @@ async function renderAds(days) {
    <label class="f" style="margin:0">GA4 (Measurement ID)<input id="tkg" value="${esc(c.ga4)}" placeholder="G-XXXXXXXXXX"></label>
    <label class="f" style="margin:0">Google Ads ID<input id="tka" value="${esc(c.gads)}" placeholder="AW-1234567890"></label>
    <label class="f" style="margin:0">Мітка конверсії Google Ads<input id="tkl" value="${esc(c.gads_label)}" placeholder="AbC-dEfGhIj"></label>
+   <label class="f" style="margin:0">Microsoft Clarity (Project ID)<input id="tkc" value="${esc(c.clarity || '')}" placeholder="abcd1234ef"></label>
    <label class="f" style="margin:0">Бюджет, $<input id="tkb" type="number" min="0" value="${c.budget}" style="width:100px"></label></div>
   <div class="row"><button class="btn" id="tks" type="button">Зберегти відстеження</button><span class="muted">Порожнє поле вимикає інструмент. Банер згоди з'являється лише коли задано хоча б один ID.</span></div>
   <h3 style="margin:14px 0 4px;font-size:15px">Посилання з мітками (UTM)</h3>
@@ -498,7 +499,7 @@ async function renderAds(days) {
   $('#utmp').onchange = () => { const pr = UTM_PRESETS[+$('#utmp').value]; $('#utmc').value = ''; $('#utmc').placeholder = pr[3] || 'назва'; $('#utmk').value = ''; utm(); };
   ['utmc', 'utmk'].forEach(i => $('#' + i).oninput = utm); utm();
   $('#utmcp').onclick = async () => { try { await navigator.clipboard.writeText($('#utmo').value); toast('Скопійовано'); } catch { $('#utmo').select(); toast('Виділено, скопіюйте вручну'); } };
-  $('#tks').onclick = async () => { try { await api('POST', '/api/admin/ads/config', { meta: $('#tkm').value, ga4: $('#tkg').value, gads: $('#tka').value, gads_label: $('#tkl').value, budget: $('#tkb').value }); toast('Збережено'); renderAds(days); } catch (e) { toast(errText(e)); } };
+  $('#tks').onclick = async () => { try { await api('POST', '/api/admin/ads/config', { meta: $('#tkm').value, ga4: $('#tkg').value, gads: $('#tka').value, gads_label: $('#tkl').value, clarity: $('#tkc').value, budget: $('#tkb').value }); toast('Збережено'); renderAds(days); } catch (e) { toast(errText(e)); } };
   $('#spadd').onclick = async () => { try { await api('POST', '/api/admin/ads/spend', { day: $('#spd').value, channel: $('#spch').value, campaign: $('#spc').value, amount: $('#spa').value }); toast('Додано'); renderAds(days); } catch (e) { toast(errText(e)); } };
   host.querySelectorAll('.spdel').forEach(a => a.onclick = async e => { e.preventDefault(); if (!confirm('Видалити запис про витрату?')) return; try { await api('POST', '/api/admin/ads/spend', { delete: a.dataset.id }); renderAds(days); } catch (er) { toast(errText(er)); } });
   $('#adsdays').onchange = () => renderAds(+$('#adsdays').value);

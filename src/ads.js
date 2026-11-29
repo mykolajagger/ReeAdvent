@@ -3,21 +3,21 @@ import { getSettings } from './settings.js';
 const getSetting = async (env, k) => { const r = await env.DB.prepare('SELECT value FROM settings WHERE key = ?').bind(k).first(); return r ? r.value : null; };
 const setSetting = (env, k, v) => env.DB.prepare('INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at').bind(k, v, Date.now()).run();
 export const CHANNELS = ['meta', 'google', 'influencer', 'tiktok', 'telegram', 'pinterest', 'other'];
-const RULES = { meta: /^\d{8,20}$/, ga4: /^G-[A-Z0-9]{6,14}$/, gads: /^AW-\d{6,14}$/, gads_label: /^[A-Za-z0-9_-]{6,40}$/ };
+const RULES = { meta: /^\d{8,20}$/, ga4: /^G-[A-Z0-9]{6,14}$/, gads: /^AW-\d{6,14}$/, gads_label: /^[A-Za-z0-9_-]{6,40}$/, clarity: /^[a-z0-9]{6,20}$/ };
 
 export async function trackConfig(env) {
   // Значення з адмінки; якщо його ще ніколи не зберігали, береться з конфігурації сайту (wrangler.toml), наприклад META_PIXEL_ID.
   // Порожнє поле, збережене в адмінці, вимикає інструмент.
-  const DEF = { meta: env.META_PIXEL_ID, ga4: env.GA4_ID, gads: env.GADS_ID, gads_label: env.GADS_LABEL };
+  const DEF = { meta: env.META_PIXEL_ID, ga4: env.GA4_ID, gads: env.GADS_ID, gads_label: env.GADS_LABEL, clarity: env.CLARITY_ID };
   const out = {}; for (const k of Object.keys(RULES)) { const v = await getSetting(env, 'track_' + k); out[k] = v == null ? (RULES[k].test(String(DEF[k] || '')) ? String(DEF[k]) : '') : v; }
   out.budget = Number(await getSetting(env, 'ads_budget_usd')) || 500; return out;
 }
 /** Публічна частина: лише ID, що й так видно в коді сторінки. */
-export async function publicTrackConfig(env) { const c = await trackConfig(env); return { meta: c.meta, ga4: c.ga4, gads: c.gads, gadsLabel: c.gads_label }; }
+export async function publicTrackConfig(env) { const c = await trackConfig(env); return { meta: c.meta, ga4: c.ga4, gads: c.gads, gadsLabel: c.gads_label, clarity: c.clarity }; }
 export async function saveTrackConfig(env, b = {}) {
   for (const [k, re] of Object.entries(RULES)) {
     if (b[k] === undefined) continue; const v = String(b[k]).trim();
-    if (v && !re.test(v)) return { ok: false, error: { meta: 'ID піксела Meta: 8–20 цифр', ga4: 'GA4: формат G-XXXXXXXXXX', gads: 'Google Ads: формат AW-1234567890', gads_label: 'Мітка конверсії: літери, цифри, - і _' }[k] };
+    if (v && !re.test(v)) return { ok: false, error: { meta: 'ID піксела Meta: 8–20 цифр', ga4: 'GA4: формат G-XXXXXXXXXX', gads: 'Google Ads: формат AW-1234567890', clarity: 'Microsoft Clarity: ID проєкту з 6–20 малих латинських літер і цифр', gads_label: 'Мітка конверсії: літери, цифри, - і _' }[k] };
     await setSetting(env, 'track_' + k, v);
   }
   if (b.budget !== undefined) { const n = Number(b.budget); if (!(n >= 0 && n <= 1e6)) return { ok: false, error: 'Бюджет: число від 0' }; await setSetting(env, 'ads_budget_usd', String(Math.round(n))); }

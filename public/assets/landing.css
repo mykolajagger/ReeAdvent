@@ -264,3 +264,7 @@ footer a{color:var(--muted);margin:0 10px}
 .cline{margin:-4px 0 0;font-size:13px;color:var(--muted)}.cline b{color:var(--ink);font-weight:600}
 .lnk{background:none;border:0;padding:0;color:var(--gold2);font:inherit;text-decoration:underline;cursor:pointer}
 .cwrap[hidden]{display:none}
+
+/* гарантія повернення біля ціни й кнопки */
+.guar{margin:10px 0 0;font-size:13px;color:#cfc7b2}
+.guar2{font-size:12.5px;text-align:center;margin:-4px 0 0;color:#cfc7b2}
