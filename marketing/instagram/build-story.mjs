@@ -58,9 +58,11 @@ body{width:540px;height:960px;background:#08090d}.toplogo{top:28px;width:100px;z
 .cta .btn{display:inline-block;margin-top:26px;padding:17px 30px;border-radius:999px;background:linear-gradient(180deg,#f0d79a,#d6b46a);color:#14110a;font:700 19px Inter,sans-serif;box-shadow:0 10px 40px rgba(214,180,106,.45)}
 .cta .chips{display:flex;gap:8px;justify-content:center;margin-top:24px}.cta .chips span{border:1px solid rgba(214,180,106,.5);border-radius:999px;padding:6px 12px;font:500 14px Inter,sans-serif;color:#e9dfc6;background:rgba(8,9,13,.45)}
 `;
+// LATE=1 — фінал «Ще не пізно» для показів після 1 грудня (без дати старту)
+const LATE = process.env.LATE === '1', NAME = LATE ? 'story-calendar-late' : 'story-calendar';
 const html = `<!doctype html><meta charset="utf-8"><style>${CSS}${ST_CSS}</style><body>
 ${SHOTS.map((s, i) => `<div class="sh" id="h${i}"><div class="im" style="background-image:url(${img(s.src)});transform-origin:${s.o}"></div><div class="tg2"></div>${s.ph ? `<div class="glow" style="left:${s.ph[0]}px;top:${s.ph[1]}px"></div>` : ''}${s.cap ? `<div class="cap"><small>${s.cap[0]}</small><div>${s.cap[1]}</div></div>` : ''}${s.ui}</div>`).join('')}
-<div class="cta" id="cta"><div class="bgb" style="background-image:url(${img('v6-evening.jpg')})"></div><div class="mid"><img class="up" src="${LOGO_FULL}" style="width:250px"><div class="h1 up">Старт<br><em>1 грудня</em></div><div class="dl up">встигніть замовити до 30 листопада</div><div class="btn up">Замовити на reeadvent.fun</div><div class="chips up"><span>24 вікна</span><span>для двох</span><span>будь-яке місто</span></div></div></div>
+<div class="cta" id="cta"><div class="bgb" style="background-image:url(${img('v6-evening.jpg')})"></div><div class="mid"><img class="up" src="${LOGO_FULL}" style="width:250px">${LATE ? '<div class="h1 up">Ще не<br><em>пізно</em></div><div class="dl up">старт — будь-якого дня, коли зручно вам</div>' : '<div class="h1 up">Старт<br><em>1 грудня</em></div><div class="dl up">встигніть замовити до 30 листопада</div>'}<div class="btn up">Замовити на reeadvent.fun</div><div class="chips up"><span>24 вікна</span><span>для двох</span><span>будь-яке місто</span></div></div></div>
 <canvas id="fx" width="1080" height="1920"></canvas><div class="stars"></div><img class="toplogo" src="${LOGO}">
 <script>${starsJS(540, 960, 30, 5)}
 const S=${JSON.stringify(SHOTS.map(s => ({ at: s.at, d: s.d, z: s.z, ph: s.ph || null, ph2: s.ph2 || null, snow: !!s.snow, burst: s.burst || null })))},CTA=${JSON.stringify(CTA)},TOTAL=${TOTAL};
@@ -97,13 +99,13 @@ window.setT=t=>{
 };setT(0);</script></body>`;
 
 const browser = await chromium.launch();
-await renderVideo(browser, 'story-calendar', html, 'c', CTA.at + 2.4);
+await renderVideo(browser, NAME, html, 'c', CTA.at + 2.4);
 await browser.close();
 // музика (music2.py): удари на відкритті вікна (кадр 2) і на заклику; кадри стоять на долях 100 BPM
 const hits = [SHOTS[1].at, CTA.at];
 for (const style of (process.env.MUSIC || 'pop,cine,lofi').split(',')) {
-  const wav = path.join(OUT, `_m3_${style}.wav`), mp4 = path.join(OUT, `story-calendar-${style}.mp4`);
+  const wav = path.join(OUT, `_m3_${style}.wav`), mp4 = path.join(OUT, `${NAME}-${style}.mp4`);
   if (spawnSync('python3', [path.join(root, 'marketing/instagram/music2.py'), wav, String(TOTAL), style, hits.join(',')], { stdio: 'inherit' }).status) throw new Error('music2 failed');
-  if (spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(OUT, 'story-calendar.mp4'), '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', mp4], { stdio: 'inherit' }).status) throw new Error('mux failed');
+  if (spawnSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', path.join(OUT, NAME + '.mp4'), '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '160k', '-shortest', '-movflags', '+faststart', mp4], { stdio: 'inherit' }).status) throw new Error('mux failed');
   fs.rmSync(wav); console.log('mp4', mp4);
 }
