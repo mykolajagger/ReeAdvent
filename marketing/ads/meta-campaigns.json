@@ -75,7 +75,7 @@
         "UA"
       ],
       "age_min": 25,
-      "age_max": 45,
+      "age_max": 44,
       "locales": [],
       "ads": [
         "reel1",
@@ -83,6 +83,14 @@
         "couple1",
         "reel2",
         "story1"
+      ],
+      "placements": [
+        "instagram"
+      ],
+      "instagram_positions": [
+        "story",
+        "reels",
+        "stream"
       ]
     },
     {
@@ -108,7 +116,8 @@
         "couple1",
         "reel2",
         "story1"
-      ]
+      ],
+      "_note": "На паузі з 29.11.2026: $53 і жодного дотику до форми."
     },
     {
       "name": "rt_deadline",

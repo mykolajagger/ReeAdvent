@@ -51,25 +51,30 @@ export const linkFor = (spec, camp, key) => `${spec.site}/?utm_source=meta&utm_m
 
 export const PLATFORMS = ['facebook', 'instagram', 'messenger', 'threads'];
 /** Майданчики зі специфікації (spec.placements). Threads Meta дозволяє лише разом з Instagram; позиція в Threads одна — стрічка. */
-export function placementsFor(spec) {
-  const pp = ((spec && spec.placements) || PLATFORMS).filter(x => PLATFORMS.includes(x));
+export function placementsFor(spec, c) {
+  const pp = ((c && c.placements) || (spec && spec.placements) || PLATFORMS).filter(x => PLATFORMS.includes(x));   // кампанія може мати власні майданчики
   if (pp.includes('threads') && !pp.includes('instagram')) throw new Error('Threads у рекламі можливий лише разом з Instagram: додайте "instagram" у placements');
-  return { publisher_platforms: pp, ...(pp.includes('threads') ? { threads_positions: ['threads_stream'] } : {}) };
+  return { publisher_platforms: pp, ...(pp.includes('threads') ? { threads_positions: ['threads_stream'] } : {}),
+    ...(c && c.instagram_positions && pp.includes('instagram') ? { instagram_positions: c.instagram_positions } : {}) };
 }
 
 /** Оновлює майданчики (publisher_platforms) у вже наявних групах оголошень «<кампанія>_all»: решта таргетингу береться з Meta як є.
  *  check — лише перевірка (validate_only), placements — застосувати. Бюджет і статус не змінюються. */
 export async function updatePlacements(g, spec, d, camps, { apply = false, log = () => {} } = {}) {
-  const want = placementsFor(spec), out = [];
+  const out = [];
   for (const c of camps) {
+    const want = placementsFor(spec, c);
     const ex = d.existing.find(x => x.name === c.name); if (!ex) { log(`• ${c.name}: кампанії ще немає — пропускаю`); out.push({ name: c.name, missing: true }); continue; }
     const st = ((await g.get(`/${ex.id}/adsets`, { fields: 'id,name,targeting,effective_status', limit: 50 })).data || []).find(x => x.name === c.name + '_all');
     if (!st) { log(`• ${c.name}: групи ${c.name}_all немає — пропускаю`); out.push({ name: c.name, missing: true }); continue; }
     const t = { ...(st.targeting || {}) }, before = t.publisher_platforms || [];
-    if (want.publisher_platforms.every(x => before.includes(x)) && before.every(x => want.publisher_platforms.includes(x))) { log(`• ${c.name}: майданчики вже ${before.join(', ')} — нічого не змінюю`); out.push({ name: c.name, adset: st.id, unchanged: true }); continue; }
+    const same = (a, b) => (a || []).length === (b || []).length && (a || []).every(x => (b || []).includes(x));
+    if (same(want.publisher_platforms, before) && same(want.instagram_positions, t.instagram_positions)) { log(`• ${c.name}: майданчики вже ${before.join(', ')} — нічого не змінюю`); out.push({ name: c.name, adset: st.id, unchanged: true }); continue; }
     t.publisher_platforms = want.publisher_platforms; if (want.threads_positions) t.threads_positions = want.threads_positions; else delete t.threads_positions;
+    if (want.instagram_positions) t.instagram_positions = want.instagram_positions; else delete t.instagram_positions;
+    for (const k of ['facebook_positions', 'messenger_positions', 'audience_network_positions']) if (!want.publisher_platforms.includes(k.split('_')[0] === 'audience' ? 'audience_network' : k.split('_')[0])) delete t[k];
     await g.post(`/${st.id}`, { targeting: t, ...(apply ? {} : { execution_options: ['validate_only'] }) });
-    log(`• ${c.name}: група ${st.id} (${st.effective_status}) — ${before.join(', ') || 'автоматичні'} → ${want.publisher_platforms.join(', ')} ${apply ? 'оновлено ✓' : 'перевірено ✓ (нічого не змінено)'}`);
+    log(`• ${c.name}: група ${st.id} (${st.effective_status}) — ${before.join(', ') || 'автоматичні'} → ${want.publisher_platforms.join(', ')}${want.instagram_positions ? ' (' + want.instagram_positions.join(', ') + ')' : ''} ${apply ? 'оновлено ✓' : 'перевірено ✓ (нічого не змінено)'}`);
     out.push({ name: c.name, adset: st.id, from: before, to: want.publisher_platforms, applied: apply });
   }
   return out;
@@ -77,7 +82,7 @@ export async function updatePlacements(g, spec, d, camps, { apply = false, log =
 
 export function adsetTargeting(c, d) {
   const t = { geo_locations: { countries: c.countries }, age_min: c.age_min || 18, age_max: c.age_max || 65,
-    ...placementsFor(d.spec),                                              // без Audience Network; Threads — разом з Instagram
+    ...placementsFor(d.spec, c),                                              // без Audience Network; Threads — разом з Instagram
     targeting_automation: { advantage_audience: 0 } };                     // вік і країни — жорсткі межі
   const loc = (c.locales || []).map(n => d.locales[n]).filter(Boolean); if (loc.length) t.locales = loc;
   const ex = d.exclude.filter(x => x.a).map(x => ({ id: x.a.id })); if (ex.length) t.excluded_custom_audiences = ex;
@@ -227,6 +232,16 @@ export async function run({ mode = 'check', only = [], ads = [], spec, token, ve
       await g.post(`/${st.id}`, { targeting: t, ...(mode === 'targeting' ? {} : { execution_options: ['validate_only'] }) });
       log(`  → вік ${t.age_min}–${t.age_max}, країни ${t.geo_locations.countries.join(',')}, розширення аудиторії вимкнено — ${mode === 'targeting' ? 'застосовано ✓' : 'перевірено ✓ (нічого не змінено)'}`);
       out.push({ campaign: c.name, adset: st.id, applied: mode === 'targeting' });
+    }
+    return { discovered: d, report: out };
+  }
+  if (mode === 'pause-campaigns') {   // поставити кампанії з поля campaigns на паузу цілком (лише за проханням власника)
+    if (!only.length) throw new Error('Вкажіть кампанії в полі campaigns');
+    const out = [];
+    for (const c of camps) {
+      const ex = d.existing.find(x => x.name === c.name); if (!ex) { log(`• ${c.name}: кампанії немає`); continue; }
+      await g.post(`/${ex.id}`, { status: 'PAUSED' }); const now = await g.get(`/${ex.id}`, { fields: 'status,effective_status' });
+      log(`• ${c.name} (${ex.id}): на паузі ✓ — ${now.effective_status}`); out.push({ campaign: c.name, status: now.effective_status });
     }
     return { discovered: d, report: out };
   }
