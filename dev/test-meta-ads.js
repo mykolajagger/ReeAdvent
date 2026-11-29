@@ -68,12 +68,14 @@ r = await run({ mode: 'create', spec, token: 'TKN', fetchImpl: fake, log, sleep:
 assert.equal(existing.length, 2, 'ua_cold не дублюється, eu_ua створено'); assert.equal(adsets.length, 2, 'група ua_cold не дублюється'); assert.equal(adsList.length, 10);
 assert.equal(r.report[0].ads.length, 5); assert.equal(calls.filter(c => c.m === 'POST' && c.p === '/act_42/campaigns').length, 1);
 // Threads: нові групи одразу з Threads; наявні — оновлення майданчиків, решта таргетингу не чіпається
-assert.deepEqual(t0.publisher_platforms, ['facebook', 'instagram', 'messenger', 'threads']); assert.deepEqual(t0.threads_positions, ['threads_stream']);
+assert.deepEqual(t1.publisher_platforms, ['facebook', 'instagram', 'messenger', 'threads']); assert.deepEqual(t1.threads_positions, ['threads_stream']); assert.deepEqual(t0.instagram_positions, ['story', 'reels', 'stream']);
 for (const a of adsets) { a.targeting.publisher_platforms = ['facebook', 'instagram', 'messenger']; delete a.targeting.threads_positions; a.targeting.age_min = 25; }
 calls.length = 0; r = await run({ mode: 'placements-check', spec, token: 'TKN', fetchImpl: fake, log });
 assert.ok(calls.filter(c => c.m === 'POST').every(c => JSON.parse(c.body.execution_options).includes('validate_only'))); assert.ok(adsets.every(a => !a.targeting.publisher_platforms.includes('threads')), 'check нічого не змінює');
 r = await run({ mode: 'placements', spec, token: 'TKN', fetchImpl: fake, log });
-assert.equal(r.report.length, 2); assert.ok(adsets.every(a => a.targeting.publisher_platforms.includes('threads') && a.targeting.age_min === 25 && a.targeting.threads_positions[0] === 'threads_stream'));
+assert.equal(r.report.length, 2); assert.ok(adsets.every(a => a.targeting.age_min === 25));
+const [aUa, aEu] = adsets; assert.deepEqual(aUa.targeting.publisher_platforms, ['instagram']); assert.deepEqual(aUa.targeting.instagram_positions, ['story', 'reels', 'stream']); assert.equal(aUa.targeting.threads_positions, undefined);
+assert.ok(aEu.targeting.publisher_platforms.includes('threads') && aEu.targeting.threads_positions[0] === 'threads_stream');
 calls.length = 0; r = await run({ mode: 'placements', spec, token: 'TKN', fetchImpl: fake, log }); assert.ok(r.report.every(x => x.unchanged)); assert.equal(calls.filter(c => c.m === 'POST').length, 0);
 assert.throws(() => placementsFor({ placements: ['facebook', 'threads'] }), /Instagram/);
 assert.deepEqual(placementsFor({ placements: ['facebook', 'instagram'] }), { publisher_platforms: ['facebook', 'instagram'] });
