@@ -18,3 +18,8 @@ const oc = (await db.prepare("SELECT utm_campaign, utm_content, status, COUNT(*)
 console.log('Замовлення з рекламних посилань: ' + (oc.map(x => `${x.utm_campaign}/${x.utm_content} ${x.status}: ${x.n}`).join('; ') || 'немає'));
 const od = (await db.prepare("SELECT date(created_at/1000,'unixepoch') d, status, COUNT(*) n FROM orders WHERE created_at >= ? GROUP BY d, status ORDER BY d").bind(since).all()).results || [];
 console.log('Замовлення по днях: ' + (od.map(x => `${x.d} ${x.status}: ${x.n}`).join('; ') || 'немає'));
+// Швидке замовлення (з 28.11): скільки створено, оплачено, налаштовано; режим «для нас» / «у подарунок»
+try {
+  const qk = (await db.prepare("SELECT date(created_at/1000,'unixepoch') d, COALESCE(mode,'us') mode, status, SUM(CASE WHEN setup_at IS NOT NULL THEN 1 ELSE 0 END) done, COUNT(*) n FROM orders WHERE created_at >= ? AND setup_hash IS NOT NULL GROUP BY d, mode, status ORDER BY d").bind(since).all()).results || [];
+  console.log('Швидкі замовлення (день режим статус: усього / налаштовано): ' + (qk.map(x => `${x.d} ${x.mode} ${x.status}: ${x.n} / ${x.done}`).join('; ') || 'немає'));
+} catch (e) { console.log('Швидкі замовлення: ' + e.message); }
