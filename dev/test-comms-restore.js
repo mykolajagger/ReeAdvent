@@ -37,7 +37,8 @@ assert((await A('POST', `/api/admin/orders/${o1.orderId}/update`, { emailB: 'b1n
 const NOW = Date.now(); raw.prepare('UPDATE orders SET created_at = ? WHERE id = ?').run(NOW - 3 * H, o3.orderId);
 raw.prepare("INSERT INTO settings (key, value, updated_at) VALUES ('agent_recovery', '1', 0)").run();
 await runRecovery(env, { now: NOW }); await runRecovery(env, { now: NOW + 24 * H });
-env.NOW_OVERRIDE = '2026-11-30T10:00:00Z'; const rem = await runReminders(env); assert.equal(rem.survey, 4, JSON.stringify(rem));
+// нагадування — пізніше за справжній годинник (зміна пошти адміністратором записана за ним), інакше після 30.11 10:00 UTC порядок подій у тесті перевертається
+env.NOW_OVERRIDE = new Date(Math.max(Date.parse('2026-11-30T10:00:00Z'), Date.now() + 6e4)).toISOString(); const rem = await runReminders(env); assert.equal(rem.survey, 4, JSON.stringify(rem));
 env.NOW_OVERRIDE = '2026-11-25T10:00:00Z';
 raw.prepare("INSERT INTO threads (email, name, status, last_at, last_subject, unread) VALUES ('a2@t.com','Анна','open',?,'Де лист?',1)").run(Date.now());
 raw.prepare("INSERT INTO messages (id, thread_email, direction, from_email, subject, body_text, created_at, msg_id) VALUES ('m1','a2@t.com','in','a2@t.com','Де лист?','Не прийшов лист', ?, '<abc@mail>')").run(Date.now());
