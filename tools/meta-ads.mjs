@@ -235,6 +235,20 @@ export async function run({ mode = 'check', only = [], ads = [], spec, token, ve
     }
     return { discovered: d, report: out };
   }
+  if (mode === 'budget-check' || mode === 'budget') {   // денний бюджет кампанії і час завершення її групи — за специфікацією (лише за проханням власника)
+    if (!only.length) throw new Error('Вкажіть кампанії в полі campaigns');
+    const out = [], apply = mode === 'budget', opt = apply ? {} : { execution_options: ['validate_only'] };
+    for (const c of camps) {
+      const ex = d.existing.find(x => x.name === c.name); if (!ex) { log(`• ${c.name}: кампанії немає`); continue; }
+      const now0 = await g.get(`/${ex.id}`, { fields: 'daily_budget' });
+      if (c.daily_budget_usd && now0.daily_budget) await g.post(`/${ex.id}`, { daily_budget: Math.round(c.daily_budget_usd * 100), ...opt });
+      const st = ((await g.get(`/${ex.id}/adsets`, { fields: 'id,name,end_time', limit: 50 })).data || []).find(x => x.name === c.name + '_all');
+      if (st && c.end_time) await g.post(`/${st.id}`, { end_time: c.end_time, ...opt });
+      log(`• ${c.name}: бюджет $${(now0.daily_budget / 100).toFixed(2)} → $${c.daily_budget_usd}/день${c.end_time ? ', завершення ' + c.end_time : ''} — ${apply ? 'застосовано ✓' : 'перевірено ✓ (нічого не змінено)'}`);
+      out.push({ campaign: c.name, applied: apply });
+    }
+    return { discovered: d, report: out };
+  }
   if (mode === 'pause-campaigns') {   // поставити кампанії з поля campaigns на паузу цілком (лише за проханням власника)
     if (!only.length) throw new Error('Вкажіть кампанії в полі campaigns');
     const out = [];
@@ -293,7 +307,10 @@ export async function run({ mode = 'check', only = [], ads = [], spec, token, ve
   if (mode === 'placements' || mode === 'placements-check') return { discovered: d, report: await updatePlacements(g, spec, d, camps, { apply: mode === 'placements', log }) };
   for (const c of camps) {
     const ex = d.existing.find(x => x.name === c.name);
-    const campParams = { name: c.name, objective: 'OUTCOME_TRAFFIC', status: 'PAUSED', special_ad_categories: [], buying_type: 'AUCTION', daily_budget: Math.round(c.daily_budget_usd * 100), bid_strategy: 'LOWEST_COST_WITHOUT_CAP' };
+    // lifetime_budget_usd + end_time: бюджет на рівні групи на весь період (Meta сама розподіляє до end_time); інакше денний бюджет кампанії
+    const life = !!c.lifetime_budget_usd;
+    const campParams = { name: c.name, objective: c.objective || 'OUTCOME_TRAFFIC', status: 'PAUSED', special_ad_categories: [], buying_type: 'AUCTION',
+      ...(life ? { is_adset_budget_sharing_enabled: false } : { daily_budget: Math.round(c.daily_budget_usd * 100), bid_strategy: 'LOWEST_COST_WITHOUT_CAP' }) };
     // Наявна кампанія: дотворюємо те, чого бракує (група оголошень, оголошення), нічого не дублюючи
     let campId = ex ? ex.id : null, adsetId = null, haveAds = [];
     if (ex) {
@@ -305,14 +322,16 @@ export async function run({ mode = 'check', only = [], ads = [], spec, token, ve
     }
     if (mode !== 'create') {
       if (!ex) await g.post(`/${d.acc.id}/campaigns`, { ...campParams, execution_options: ['validate_only'] });
-      log(`• ${c.name}: перевірено ✓ — $${c.daily_budget_usd}/день, ${c.countries.join(', ')}, вік ${c.age_min}–${c.age_max}${(c.locales || []).length ? ', мова ' + c.locales.join(', ') : ''}; оголошення: ${c.ads.join(', ')}`);
+      log(`• ${c.name}: перевірено ✓ — ${life ? '$' + c.lifetime_budget_usd + ' до ' + c.end_time : '$' + c.daily_budget_usd + '/день'}${c.conversion_event ? ', оптимізація на ' + c.conversion_event : ''}, ${c.countries.join(', ')}, вік ${c.age_min}–${c.age_max}${(c.locales || []).length ? ', мова ' + c.locales.join(', ') : ''}; оголошення: ${c.ads.join(', ')}`);
       for (const k of c.ads) log(`    ${k}: ${linkFor(spec, c.name, k)}`);
       report.push({ name: c.name, validated: true }); continue;
     }
     const todo = c.ads.filter(k => !haveAds.includes(k));
     await uploadMedia(g, spec, d, todo, { fetchImpl, log, sleep, media });
     if (!campId) campId = (await g.post(`/${d.acc.id}/campaigns`, campParams)).id;
-    if (!adsetId) adsetId = (await g.post(`/${d.acc.id}/adsets`, { name: c.name + '_all', campaign_id: campId, optimization_goal: 'LANDING_PAGE_VIEWS', billing_event: 'IMPRESSIONS', destination_type: 'WEBSITE', status: 'PAUSED', targeting: adsetTargeting(c, d), ...dsaFor(spec, c) })).id;
+    if (!adsetId) adsetId = (await g.post(`/${d.acc.id}/adsets`, { name: c.name + '_all', campaign_id: campId, optimization_goal: c.conversion_event ? 'OFFSITE_CONVERSIONS' : 'LANDING_PAGE_VIEWS', billing_event: 'IMPRESSIONS', destination_type: 'WEBSITE', status: 'PAUSED', targeting: adsetTargeting(c, d), ...dsaFor(spec, c),
+      ...(c.conversion_event ? { promoted_object: { pixel_id: spec.pixel_id, custom_event_type: c.conversion_event } } : {}),
+      ...(life ? { lifetime_budget: Math.round(c.lifetime_budget_usd * 100), bid_strategy: 'LOWEST_COST_WITHOUT_CAP' } : {}), ...(c.end_time ? { end_time: c.end_time } : {}) })).id;
     const ads = [];
     for (const k of todo) {
       const cr = spec.creatives[k], link = linkFor(spec, c.name, k);

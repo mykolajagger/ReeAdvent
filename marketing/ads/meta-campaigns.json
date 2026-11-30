@@ -138,7 +138,7 @@
     },
     {
       "name": "rt_deadline",
-      "daily_budget_usd": 5,
+      "daily_budget_usd": 8,
       "countries": [
         "UA",
         "PL",
@@ -161,6 +161,29 @@
       "ads": [
         "rt1",
         "rt2"
+      ],
+      "end_time": "2026-12-01T00:00:00+0200"
+    },
+    {
+      "name": "push_sales",
+      "_note": "Останній ривок 30.11.2026: мета «Продажі», оптимізація на покупку (піксель), $18 до опівночі за Києвом, далі зупиняється сама.",
+      "objective": "OUTCOME_SALES",
+      "conversion_event": "PURCHASE",
+      "lifetime_budget_usd": 18,
+      "end_time": "2026-12-01T00:00:00+0200",
+      "countries": [
+        "UA"
+      ],
+      "age_min": 25,
+      "age_max": 44,
+      "locales": [],
+      "placements": [
+        "facebook",
+        "instagram"
+      ],
+      "ads": [
+        "story1",
+        "couple1"
       ]
     }
   ]
