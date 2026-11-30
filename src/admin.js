@@ -18,6 +18,8 @@ import { trackConfig, saveTrackConfig, addSpend, deleteSpend, listSpend, adsRepo
 import { publishNext as igPublishNext, publishStatus as igPublishStatus, setAuto as igSetAuto, editPost as igEditPost, saveFbPage as igSaveFbPage, setOrder as igSetOrder, swapPosts as igSwapPosts, spread as igSpread, loadManifest as igManifest , pubState } from './igpublish.js';
 import { saveToken as igSaveToken, disconnect as igDisconnect, igStatus, saveEmbeds as igSaveEmbeds, igTest } from './instagram.js';
 import { threadsStatus, saveThreadsToken, disconnectThreads } from './threads.js';
+import { funnel } from './visits.js';
+import { clarityInsights, saveClarityToken } from './clarity.js';
 import { venueStats, venueProblems, retryCities, queueCity, overpassProbe, setVenuesPaused, catalogCountries, catalogCities, catalogCity, setVenueHidden, mapUrl } from './venues.js';
 import { cancelInvoice, toInvoiceUnits } from './payments.js';
 import { getPrices, toUah, moneyText } from './pricing.js';
@@ -109,6 +111,9 @@ export async function handleAdmin(request, env, path, m) {
   if (m === 'GET' && (r = path.match(/^\/api\/admin\/comms\/order\/([\w-]{3,64})$/))) { const o = await q1(env, 'SELECT id, created_at, paid_at, refunded_at, name_a, name_b, email_a, email_b, payer_email, city, amount_kop FROM orders WHERE id = ?', r[1]); return json(await commsOrder(env, r[1], o && { ...o, status: statusOf(o) })); }
   if (m === 'GET' && path === '/api/admin/ratings') return json({ ok: true, ...(await ratingsReport(env)) });
   if (m === 'GET' && path === '/api/admin/launch') return json(await readiness(env));
+  if (m === 'GET' && path === '/api/admin/funnel') return json({ ok: true, ...(await funnel(env, { days: url.searchParams.get('days'), from: url.searchParams.get('from'), to: url.searchParams.get('to') })) });
+  if (m === 'GET' && path === '/api/admin/clarity') return json(await clarityInsights(env, { days: url.searchParams.get('days'), dim: url.searchParams.get('dim'), force: url.searchParams.get('force') === '1' }));
+  if (m === 'POST' && path === '/api/admin/clarity/token') { const out = await saveClarityToken(env, (await readJson(request)).token); if (!out.ok) throw new HttpError(400, out.error); await audit(env, admin, 'clarity_token', out.set ? 'set' : 'cleared', ''); return json(out); }
   if (m === 'POST' && path === '/api/admin/launch') { const b = await readJson(request); const out = await setManual(env, String(b.id || ''), !!b.done); if (out.ok) await audit(env, admin, 'launch_step', null, { id: b.id, done: !!b.done }); return json(out); }
   if (m === 'GET' && path === '/api/admin/agent') { const hist = await getHist(env); return json({ ok: true, flags: await agentFlags(env), last: hist[0] || null, history: hist.slice(1, 8).map(h => ({ at: h.at, day: h.day, mode: h.mode, headline: h.headline })) }); }
   if (m === 'POST' && path === '/api/admin/agent/settings') { const out = await saveAgentFlags(env, await readJson(request)); if (!out.ok) throw new HttpError(400, out.error); await audit(env, admin, 'agent_settings', null, {}); return json({ ok: true, flags: await agentFlags(env) }); }
