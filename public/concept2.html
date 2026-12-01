@@ -31,19 +31,19 @@ section{padding:80px 0}
 .sec-head.c{margin-left:auto;margin-right:auto;text-align:center}
 
 /* шапка */
-header{position:sticky;top:0;z-index:30;background:rgba(250,246,239,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header{position:sticky;top:0;z-index:30;background:rgba(20,18,15,.96);backdrop-filter:blur(10px)}
 header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
-.logo{font:600 27px var(--serif);text-decoration:none;color:var(--ink)}.logo b{color:var(--gold2);font-weight:600}
+.logo{display:block;height:44px}.logo img{height:100%;width:auto}
 nav{display:flex;gap:22px;align-items:center;font-size:15px;font-weight:500}
-nav a{text-decoration:none;color:var(--ink2)}
-nav .btn{padding:10px 16px;font-size:15px;border-radius:11px;color:#fff}
+nav a{text-decoration:none;color:#d9cfbd}nav a:hover{color:#fff}
+nav .btn{padding:10px 16px;font-size:15px;border-radius:11px;color:#1d160b;background:linear-gradient(180deg,#e9c97f,#c8a052)}
 @media(max-width:820px){nav .hide{display:none}}
 
 /* телефон */
 .phone{position:relative;width:min(300px,78vw);aspect-ratio:390/844;border-radius:44px;background:#0b0a09;padding:10px;box-shadow:0 30px 60px -20px rgba(40,25,5,.45),0 0 0 1px #2a2520 inset}
 .phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:35px}
-.phone::before{content:"";position:absolute;top:18px;left:50%;transform:translateX(-50%);width:92px;height:26px;border-radius:20px;background:#0b0a09;z-index:2}
-.phone.sm{width:min(230px,62vw);border-radius:36px;padding:8px}.phone.sm img{border-radius:29px}.phone.sm::before{top:14px;width:72px;height:20px}
+
+.phone.sm{width:min(230px,62vw);border-radius:36px;padding:8px}.phone.sm img{border-radius:29px}
 
 /* hero */
 .hero{padding:56px 0 70px}
@@ -56,13 +56,15 @@ nav .btn{padding:10px 16px;font-size:15px;border-radius:11px;color:#fff}
 .cta-row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .price-note{font-size:14px;color:var(--muted);margin-top:14px}
 .price-note b{color:var(--ink)}
-.hero-vis{position:relative;display:flex;justify-content:center;min-height:520px}
+.hero-vis{position:relative;display:flex;justify-content:flex-end;align-items:flex-end;min-height:600px}
+.hero-photo{position:absolute;left:0;top:0;width:84%;aspect-ratio:3/2;border-radius:26px;overflow:hidden;box-shadow:0 24px 50px -22px rgba(40,25,5,.5)}.hero-photo img{width:100%;height:100%;object-fit:cover}
+.hero-vis .phone{width:min(215px,52vw);margin-right:0;z-index:2}
 .float{position:absolute;background:var(--card);border-radius:16px;box-shadow:0 18px 40px -14px rgba(40,25,5,.35);padding:12px 14px;font-size:14px;line-height:1.35;border:1px solid var(--line)}
 .float b{display:block;font-size:15px}
 .float small{color:var(--muted)}
-.f1{left:-2%;top:16%;max-width:210px}.f2{right:0;top:46%;max-width:200px}.f3{left:2%;bottom:8%;max-width:220px}
+.f1{left:-4%;top:-3%;max-width:210px;z-index:3}.f2{left:0;bottom:22%;max-width:230px;z-index:3}.f3{left:0;bottom:2%;max-width:250px;z-index:3}
 .f1 i,.f2 i,.f3 i{font-style:normal;font-size:20px;margin-right:6px}
-@media(max-width:600px){.hero-vis{min-height:0;padding:10px 0 20px}.f1{left:0;top:6%}.f2{right:0;top:52%}.f3{display:none}.float{max-width:170px;font-size:13px}}
+@media(max-width:600px){.hero-vis{min-height:0;height:430px}.hero-photo{width:100%}.hero-vis .phone{width:40vw}.f1{display:none}.f2{left:0;bottom:4%}.f3{display:none}.float{max-width:170px;font-size:13px}}
 
 /* смуга з фактами */
 .facts{background:var(--dark);color:#f3ead9}
@@ -116,13 +118,13 @@ nav .btn{padding:10px 16px;font-size:15px;border-radius:11px;color:#fff}
 
 /* фото */
 .photos{display:grid;gap:16px}
-@media(min-width:760px){.photos{grid-template-columns:1.3fr 1fr 1fr}}
-.ph{position:relative;border-radius:20px;overflow:hidden;min-height:280px;background:linear-gradient(135deg,#d9c3a0,#a77e52 60%,#5b3f2a);display:flex;align-items:flex-end;padding:18px;color:#fff}
-.ph::before{content:"";position:absolute;inset:0;background:radial-gradient(300px 200px at 70% 20%,#ffe6b866,transparent 70%)}
-.ph .lbl{position:relative;background:rgba(0,0,0,.42);backdrop-filter:blur(4px);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.35}
+@media(min-width:760px){.photos{grid-template-columns:1.5fr 1fr}}
+.ph{position:relative;border-radius:22px;overflow:hidden;min-height:340px;display:flex;align-items:flex-end;padding:18px;color:#fff;box-shadow:0 22px 46px -22px rgba(40,25,5,.5)}
+.ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ph::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,transparent 55%,rgba(0,0,0,.45))}
+.ph .lbl{position:relative;z-index:2;background:rgba(0,0,0,.42);backdrop-filter:blur(4px);border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.35}
 .ph .lbl b{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#ffe2a8;margin-bottom:3px}
-.ph:nth-child(2){background:linear-gradient(135deg,#c9d3d8,#7d8f9b 60%,#3c4852)}
-.ph:nth-child(3){background:linear-gradient(135deg,#e2c2b8,#b07467 60%,#5e3530)}
+.ph.tall img{object-position:50% 30%}
 
 /* сценарії */
 .two{display:grid;gap:18px}
@@ -158,7 +160,7 @@ footer a{color:#e9c97f}
 </style></head>
 <body>
 <header><div class="wrap">
-  <a class="logo" href="/">Ree<b>Advent</b></a>
+  <a class="logo" href="/"><img src="/assets/logo.png" alt="ReeAdvent"></a>
   <nav><a class="hide" href="#how">Як це працює</a><a class="hide" href="#inside">Що всередині</a><a class="hide" href="#price">Ціна</a><a class="hide" href="#faq">Питання</a><a href="/app/">Увійти</a><a class="btn" href="#price">Купити</a></nav>
 </div></header>
 
@@ -178,6 +180,7 @@ footer a{color:#e9c97f}
     <p class="price-note"><b>399 ₴ за двох</b>, один раз, без підписки · повне повернення до першого вікна</p>
   </div>
   <div class="hero-vis">
+    <div class="hero-photo"><img src="/assets/c2/photo-morning.webp" alt="Пара вранці разом дивиться в телефон"></div>
     <div class="phone"><img src="/assets/c2/s-calendar.webp" alt="Екран календаря: 24 віконця"></div>
     <div class="float f1"><i>☀️</i><b>07:00 · вікно №8</b><small>Нове вікно вже чекає</small></div>
     <div class="float f2"><i>🎁</i><b>Подарунок для неї</b><small>Набір трав для кухні · ≈ 200 ₴</small></div>
@@ -249,9 +252,8 @@ footer a{color:#e9c97f}
 <section><div class="wrap">
   <div class="sec-head"><span class="eyebrow">Як це виглядає в житті</span><h2>Звичайні вечори, які стають особливими</h2></div>
   <div class="photos">
-    <div class="ph"><div class="lbl"><b>Фото 1 · ранок</b>Пара в ліжку дивиться в телефон, тепле ранкове світло</div></div>
-    <div class="ph"><div class="lbl"><b>Фото 2 · подарунок</b>Вона відкриває невеличкий подарунок, він усміхається</div></div>
-    <div class="ph"><div class="lbl"><b>Фото 3 · вечір у місті</b>Ярмарок, глінтвейн, гірлянди</div></div>
+    <div class="ph"><img src="/assets/c2/photo-market.webp" alt="Пара на різдвяному ярмарку з глінтвейном"><div class="lbl"><b>Вікно №8 · разом у місті</b>Різдвяний ярмарок і глінтвейн: ідея на вечір з календаря</div></div>
+    <div class="ph tall"><img src="/assets/c2/photo-gift.webp" alt="Вона відкриває подарунок, він усміхається"><div class="lbl"><b>Вікно №14 · подарунок</b>Ідея під її смаки й ваш бюджет</div></div>
   </div>
 </div></section>
 
@@ -289,6 +291,6 @@ footer a{color:#e9c97f}
 </div></section>
 </main>
 
-<footer><div class="wrap"><div><b style="color:#fff;font:600 24px var(--serif)">ReeAdvent</b><br>Адвент-календар для пари · <a href="mailto:support@reeadvent.fun">support@reeadvent.fun</a></div><div>Instagram · Threads · Оферта · Конфіденційність</div></div></footer>
+<footer><div class="wrap"><div><img src="/assets/logo-full.png" alt="ReeAdvent" style="height:64px;width:auto;margin-bottom:8px">Адвент-календар для пари · <a href="mailto:support@reeadvent.fun">support@reeadvent.fun</a></div><div>Instagram · Threads · Оферта · Конфіденційність</div></div></footer>
 <div class="sticky"><div><b>399 ₴</b><small>календар для двох · 24 вікна</small></div><a class="btn gold" href="#price">Купити</a></div>
 </body></html>
