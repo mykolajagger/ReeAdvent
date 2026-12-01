@@ -90,7 +90,8 @@ nav .btn{padding:10px 16px;font-size:15px;border-radius:11px;color:#fff}
 .formmock .opt b{display:block;font-size:13px}.formmock .inp{border:1px solid #3a342c;border-radius:9px;padding:9px;color:#8f8676}
 .formmock .buy{margin-top:auto;background:linear-gradient(180deg,#e9c97f,#c8a052);color:#1d160b;border-radius:10px;text-align:center;padding:11px;font-weight:700}
 .formmock .pr{font:600 30px var(--serif);color:#e9c97f;text-align:center}
-@media(max-width:899px){.steps .step:nth-child(n){padding-bottom:10px;border-bottom:1px dashed var(--line)}}
+@media(max-width:899px){.steps{grid-auto-flow:column;grid-auto-columns:74%;overflow-x:auto;scroll-snap-type:x mandatory;margin:0 -20px;padding:0 20px 14px;scrollbar-width:none}.steps::-webkit-scrollbar{display:none}.step{scroll-snap-align:center}.swipe{display:block!important}}
+.swipe{display:none;text-align:center;font-size:14px;color:var(--muted);margin-top:6px}
 
 /* всередині вікна */
 .inside{display:grid;gap:26px}
@@ -211,6 +212,7 @@ footer a{color:#e9c97f}
     <div class="step"><div class="phone sm"><img src="/assets/c2/s-answers.webp" alt="Питання дня і відповіді обох"></div><div class="num">4</div><h3>Відповідаєте й відкриваєте</h3><p>Спершу питання одне одному, потім подарунок, пригода й активність.</p></div>
     <div class="step"><div class="phone sm"><img src="/assets/c2/s-done.webp" alt="Календар завершено, книга PDF"></div><div class="num">5</div><h3>Книга на згадку</h3><p>Після 24-го дня — PDF-книга з усіма відповідями, фото й подарунками.</p></div>
   </div>
+  <div class="swipe">← гортайте, щоб побачити всі 5 кроків →</div>
 </div></section>
 
 <!-- 4. Що всередині кожного вікна -->
