@@ -1,0 +1,65 @@
+/* Концепт: світла тема всього сервісу в стилі нового лендингу (накладається поверх base.css / setup.css) */
+:root{color-scheme:light;--bg:#faf6ef;--bg2:#f3ecdf;--ink:#1f1b16;--muted:#7a7166;--gold:#c8a052;--gold2:#a9832f;
+  --card:#fff;--line:#e7dccb;--head:'Inter',system-ui,-apple-system,sans-serif;--body:'Inter',system-ui,-apple-system,sans-serif}
+html,body{background:#faf6ef!important;color:var(--ink)}
+#fx,canvas#fx{display:none!important}
+h1,h2,h3,.door,.big{font-family:var(--head)!important;letter-spacing:-.02em}
+h1{font-weight:800!important}h2,h3{font-weight:800!important}
+h1 em,h2 em{color:var(--gold2)!important;font-style:normal!important}
+.eyebrow{color:var(--gold2)!important}
+.muted{color:var(--muted)!important}
+.card,.hist{background:#fff!important;border-color:var(--line)!important;box-shadow:0 14px 30px -22px rgba(40,25,5,.35);backdrop-filter:none!important}
+.btn{background:linear-gradient(180deg,#e9c97f,#c8a052)!important;color:#1d160b!important;border-radius:14px!important;font-weight:700!important;letter-spacing:0!important}
+.btn.ghost{background:transparent!important;color:var(--ink)!important;border:1.5px solid #cdbfa6!important}
+input[type=text],input[type=email],input[type=number],input[type=date],textarea,select,.fld input,.inp{background-color:#fff!important;color:var(--ink)!important;border-color:#dccfb9!important}
+select option{background:#fff!important;color:var(--ink)!important}
+.chip{background:#fff!important;color:var(--ink)!important;border-color:#dccfb9!important}
+.chip.on{background:var(--gold)!important;color:#1d160b!important;border-color:var(--gold)!important}
+.opt{background:#fff!important;color:var(--ink)!important;border-color:#dccfb9!important}
+.opt.on{background:#fbf3e1!important;border-color:var(--gold)!important}
+.dots i{background:#e2d6c2!important}.dots i.on{background:var(--gold)!important}
+.tabs{border-color:#dccfb9!important;background:#fff}
+.tabs button.on{background:var(--dark,#1f1b16)!important;color:#fff!important}
+.door .front{background:#fff!important;border-color:#e2d6c2!important;color:var(--ink)!important;box-shadow:0 8px 16px -12px rgba(40,25,5,.4)}
+.door.locked .front{color:#b6aa95!important}
+.door.locked .front::after{border-color:#cdbfa6!important}
+.door.today .front{background:#fff6df!important;border-color:var(--gold)!important;color:var(--gold2)!important}
+.door .back{background:#f3e7cd!important;border-color:#dcc28a!important;color:var(--gold2)!important}
+.overlay{background:rgba(250,246,239,.98)!important}
+.x{border-color:#dccfb9!important;color:var(--ink)!important;background:#fff!important}
+.wrap{background:#fff!important;border-color:var(--line)!important;box-shadow:0 14px 30px -22px rgba(40,25,5,.35)}
+.wrap::before{background:linear-gradient(110deg,transparent 35%,#c8a05218 50%,transparent 65%)!important}
+.reveal{background:#fff!important;border-color:#e3cf9f!important;box-shadow:0 14px 30px -22px rgba(40,25,5,.35)}
+.reveal p{color:#4a433a!important}
+.reveal.nogift{background:#fbf8f2!important;border-color:var(--line)!important}
+.ans{border-left-color:var(--gold)!important}.ans.them{border-left-color:#d9726b!important}
+.hint{color:#9a6b5e!important}
+.err{color:#b4473f!important}
+.progress,.cprog i{background:#e7dccb}
+.irate button,.plist .rate button{color:#d8cdb9!important}
+.irate button.on,.plist .rate button.on{color:var(--gold)!important}
+a.link{color:var(--gold2)!important;border-color:#dcc28a!important}
+a.link:hover{color:#1d160b!important}
+#toast{background:#1f1b16!important;color:#fff!important}
+.up{background:#fff!important}
+.plist li{background:#fbf8f2!important;border-color:var(--line)!important}
+/* оформлення після оплати (setup.css) */
+.cbx{background:#fff!important;border-color:#dccfb9!important;box-shadow:0 18px 40px -14px rgba(40,25,5,.35)!important}
+.cbx li.on,.cbx li:hover{background:#fbf0d8!important}
+.mode{background:#fff!important;border-color:#dccfb9!important}
+.mode b{color:var(--ink)!important}
+.mode:has(input:checked){background:#fbf3e1!important;border-color:var(--gold)!important}
+.gnote{background:#fbf3e1!important;color:#5d4a26!important;border-color:#dcc28a!important}
+.brand{color:var(--gold2)!important}
+.own ol{color:#4a433a!important}
+/* темна смуга з логотипом, як у шапці лендингу */
+body::before{content:"";display:block;position:relative;z-index:5;height:54px;background:#14120f url(/assets/logo.png) no-repeat 16px center/auto 32px}
+/* поля входу й перемикач мови (на робочому сайті зараз без стилів) */
+.inp{width:100%;box-sizing:border-box;padding:14px 16px;border-radius:12px;border:1px solid #dccfb9;background:#fff;color:var(--ink);font:500 17px var(--body)}
+.inp:focus{outline:none;border-color:var(--gold)}
+button[data-lang]{appearance:none;border:1px solid #dccfb9;background:#fff;color:var(--ink);padding:7px 14px;border-radius:999px;font:600 13px var(--body);margin:0 3px;cursor:pointer}
+button[data-lang].on,button[data-lang][aria-pressed=true]{background:#1f1b16;color:#fff;border-color:#1f1b16}
+/* сторінки оформлення: логотип уже в смузі; подарункове запрошення лишається темною карткою */
+.brand{display:none!important}
+.inv{color:#f3efe6}.inv .what{color:#f3efe6!important}.inv .eyebrow{color:#e9c97f!important}.inv .muted{color:#b9b1a3!important}
+#ra-ck{display:none!important}
