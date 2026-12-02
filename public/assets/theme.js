@@ -1,18 +1,15 @@
 /* Світла / темна тема для всього сервісу. Підключається в <head> (до стилів), щоб сторінка одразу малювалась у потрібній темі.
-   Уперше тема береться з налаштувань пристрою (prefers-color-scheme), далі — вибір користувача (localStorage ra_theme).
+   За замовчуванням світла; вибір користувача зберігається (localStorage ra_theme).
    Кнопка: у місця з атрибутом data-theme-btn або, якщо на <body> є data-theme-float, — у правий верхній кут смуги з логотипом. */
 (function () {
   var d = document.documentElement, KEY = 'ra_theme';
   var saved = function () { try { var v = localStorage.getItem(KEY); return v === 'light' || v === 'dark' ? v : null; } catch (e) { return null; } };
-  var sys = function () { try { return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'; } catch (e) { return 'light'; } };
   function apply(t) {
     d.dataset.theme = t;
     var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', t === 'dark' ? '#0a0908' : '#14120f');
     var bs = document.querySelectorAll('.tt'); for (var i = 0; i < bs.length; i++) bs[i].setAttribute('aria-pressed', String(t === 'dark'));
   }
-  apply(saved() || sys());
-  // поки людина сама не обрала тему, сайт іде за налаштуваннями пристрою
-  try { matchMedia('(prefers-color-scheme: dark)').addEventListener('change', function (e) { if (!saved()) { apply(e.matches ? 'dark' : 'light'); dispatchEvent(new Event('themechange')); } }); } catch (e) {}
+  apply(saved() || 'light');   // за замовчуванням світла; темна — лише якщо людина сама обрала
   window.raTheme = {
     get: function () { return d.dataset.theme; },
     set: function (t) { try { localStorage.setItem(KEY, t); } catch (e) {} apply(t); dispatchEvent(new Event('themechange')); },
