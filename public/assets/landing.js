@@ -8,10 +8,11 @@ const UK_TXT = { f_pay: 'Купити календар', f_free: 'Отримат
 /* ---------- Демо-вікна ---------- */
 let revealed = {};
 function renderDemo() {
+  if (!$('#demo')) return;   // блок «Спробуйте відкрити» є не на всіх версіях сторінки
   const D = window.LANG.DEMO[LG()], icons = ['<path d="M8 10h32a2 2 0 0 1 2 2v20a2 2 0 0 1-2 2H22l-9 8v-8H8a2 2 0 0 1-2-2V12a2 2 0 0 1 2-2z"/><path d="M17 19h14M17 25h8"/>', '<rect x="7" y="18" width="34" height="23" rx="2"/><rect x="5" y="12" width="38" height="6" rx="1"/><path d="M24 12v29M24 12c-3-7-11-7-11-3s6 3 11 3zm0 0c3-7 11-7 11-3s-6 3-11 3z"/>', '<path d="M24 40S7 29 7 18a9 9 0 0 1 17-4 9 9 0 0 1 17 4c0 11-17 22-17 22z"/>', '<path d="M24 5l3.5 10.5H38l-8.5 6.2 3.3 10.3L24 25.8l-8.8 6.2 3.3-10.3L10 15.5h10.5z"/><path d="M24 33v10"/>'];
   $('#demo').innerHTML = D.map((d, i) => `<div class="tile" data-i="${i}">${revealed[i] ? `<div class="reveal"><div class="tag">${d[1]}</div><h3>${d[2]}</h3><p>${d[3]}</p><div class="meta"><span>${d[4]}</span></div></div>` : `<button class="wrap" type="button"><svg class="ico sm" viewBox="0 0 48 48">${icons[i]}</svg><b>${d[0]}</b><small>${t('d_open')}</small></button>`}</div>`).join('');
 }
-$('#demo').addEventListener('click', e => { const w = e.target.closest('.wrap'); if (!w) return; revealed[w.parentElement.dataset.i] = true; renderDemo(); window.confetti && window.confetti(e.clientX, e.clientY, 40); });
+$('#demo') && $('#demo').addEventListener('click', e => { const w = e.target.closest('.wrap'); if (!w) return; revealed[w.parentElement.dataset.i] = true; renderDemo(); window.confetti && window.confetti(e.clientX, e.clientY, 40); });
 
 /* ---------- Випадні списки з пошуком ---------- */
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[’'‘`ʼ]/g, '').trim();
@@ -108,7 +109,7 @@ function showPrice(finalKop) {
   const ref = was > finalKop ? was : finalKop < base ? base : 0;   // перекреслена: стандартна ціна акції, інакше ціна до промокоду
   $('#old').textContent = ref ? money(ref) : '';
   const pct = ref ? Math.round((1 - finalKop / ref) * 100) : 0, disc = $('#disc'); disc.hidden = !(pct > 0); disc.textContent = pct > 0 ? '−' + pct + '%' : '';
-  $('.price').classList.toggle('sale', !!ref);
+  $('.price') && $('.price').classList.toggle('sale', !!ref);
   const u = $('#until'); u.hidden = !(saleUntil && was); if (saleUntil && was) { const [y, m, d] = saleUntil.split('-').map(Number), ds = new Date(Date.UTC(y, m - 1, d)).toLocaleDateString(LG() === 'en' ? 'en-GB' : 'uk-UA', { day: 'numeric', month: 'long', timeZone: 'UTC' }); u.textContent = LG() === 'en' ? `Offer valid until ${ds}` : `Ціна діє до ${ds}`; }
   $('#price').textContent = money(finalKop);
   productLd(basePrice, cur.code, saleUntil);

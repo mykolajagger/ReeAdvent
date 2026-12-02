@@ -28,6 +28,7 @@ rr = await runRecovery(env, { now: NOW + 48 * H }); assert.equal(outbox().length
 // посилання відновлення: підпис, перенаправлення, статус
 const res = async (id, sig) => handle(new Request(`http://x/api/orders/${id}/resume?s=${sig}`), env);
 let rs = await res(o1, 'bad'); assert.equal(rs.status, 302); assert.equal(rs.headers.get('location'), 'http://x/');
+db._raw.prepare('UPDATE orders SET created_at = ? WHERE id = ?').run(Date.now() - 3 * H, o1);   // відновлення оплати дивиться на справжній годинник (замовлення не старше 7 днів)
 rs = await res(o1, await resumeSig(env, o1)); assert.equal(rs.status, 302); assert.equal(rs.headers.get('location'), `http://x/api/dev/pay/${o1}`);
 db._raw.prepare("UPDATE orders SET status = 'paid', paid_at = ? WHERE id = ?").run(NOW + 25 * H, o1);
 rs = await res(o1, await resumeSig(env, o1)); assert.equal(rs.headers.get('location'), `http://x/thanks.html?order=${o1}`);
@@ -56,6 +57,7 @@ await set('agent_recovery', '0'); await set('ig_plan', ''); await set('agent_his
 addOrder({ status: 'paid', email: 'x1@test.com', created_at: NOW - 2 * DAY, paid_at: NOW - 2 * DAY, src: 'meta', camp: 'ua_cold' }); addOrder({ status: 'paid', email: 'x2@test.com', created_at: NOW - 1 * DAY, paid_at: NOW - 1 * DAY, src: 'google', camp: 'search' }); addOrder({ email: 'x3@test.com', created_at: NOW - 6 * H, src: 'meta', camp: 'ua_cold' });
 const spend = (d, ch, c, usd) => db._raw.prepare("INSERT INTO ad_spend (day, channel, campaign, amount_cents, note, created_at) VALUES (?,?,?,?,NULL,1)").run(d, ch, c, Math.round(usd * 100));
 spend('2026-11-24', 'meta', 'ua_cold', 4); spend('2026-11-24', 'google', 'search', 60); spend('2026-11-23', 'influencer', null, 3);
+db._raw.prepare('UPDATE orders SET paid_at = ? WHERE paid_at > ?').run(NOW - H, NOW); db._raw.prepare('UPDATE orders SET created_at = ? WHERE created_at > ?').run(NOW - 3 * H, NOW);   // оплати, позначені вище за справжнім годинником, — у вікно тесту
 const snap = await snapshot(env, { now: NOW, man, fetchImpl: async () => { throw new Error('no'); } });
 assert.equal(snap.kpis.paid7, 5); assert(snap.money.targetCpaUsd > 0); assert.equal(snap.content.unscheduled, 6); assert.equal(snap.daysToLaunch, 6);
 assert(!JSON.stringify(snap).includes('@test.com') && !JSON.stringify(snap).includes('Львів'), 'у знімку немає персональних даних');

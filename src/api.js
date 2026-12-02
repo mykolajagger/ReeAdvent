@@ -443,7 +443,7 @@ async function unsub(env, url) {
   const lang = mem?.lang === 'en' ? 'en' : 'uk';
   if (mem) await run(env, 'UPDATE members SET remind_off = 1 WHERE id = ?', mem.id);
   const msg = mem ? (lang === 'en' ? 'Done. We will no longer send you reminders.' : 'Готово. Ми більше не надсилатимемо вам нагадувань.') : (lang === 'en' ? 'This link is not valid.' : 'Посилання недійсне.');
-  return new Response(`<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ReeAdvent</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#08090d;color:#f3efe6;font:16px/1.6 system-ui,sans-serif;text-align:center;padding:20px"><div><div style="letter-spacing:.3em;font-size:11px;color:#d6b46a;margin-bottom:12px">REEADVENT</div><p>${msg}</p></div></body></html>`, { status: mem ? 200 : 400, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
+  return new Response(`<!doctype html><html lang="${lang}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>ReeAdvent</title><body style="margin:0;min-height:100vh;display:grid;place-items:center;background:#faf6ef;color:#1f1b16;font:16px/1.6 system-ui,sans-serif;text-align:center;padding:20px"><div><img src="/assets/logo-full.png" alt="ReeAdvent" style="height:64px;width:auto;margin:0 auto 14px;display:block;filter:brightness(.85)"><p>${msg}</p></div></body></html>`, { status: mem ? 200 : 400, headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' } });
 }
 
 // ---------- Щоденний запуск (Cron Worker) ----------

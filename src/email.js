@@ -34,12 +34,16 @@ export function fmtDate(dateStr, lang) {
 
 function layout(lang, title, paras, ctaUrl, ctaLabel, foot) {
   const fallback = lang === 'en' ? 'If the button does not work, copy this link' : 'Якщо кнопка не працює, скопіюйте посилання';
-  return `<div style="font-family:Georgia,serif;background:#08090d;color:#f3efe6;padding:32px;max-width:520px;margin:auto">
-  <div style="letter-spacing:.3em;font:600 11px sans-serif;color:#d6b46a">REEADVENT</div>
-  <h1 style="font-weight:400;font-size:30px;margin:10px 0 18px">${esc(title)}</h1>
-  <div style="font:15px/1.6 sans-serif;color:#d9d6cc">${paras.map(p => `<p style="margin:0 0 12px">${p}</p>`).join('')}</div>
-  <p><a href="${esc(ctaUrl)}" style="display:inline-block;background:#d6b46a;color:#14110a;padding:13px 26px;border-radius:99px;text-decoration:none;font:600 14px sans-serif">${esc(ctaLabel)}</a></p>
-  <p style="font:12px sans-serif;color:#9a9cab">${fallback}: ${esc(ctaUrl)}</p><p style="font:12px sans-serif;color:#9a9cab">Instagram: <a href="https://www.instagram.com/reeadvent/" style="color:#d6b46a">@reeadvent</a> · Threads: <a href="https://www.threads.com/@reeadvent" style="color:#d6b46a">@reeadvent</a></p>${foot ? `<p style="font:12px sans-serif;color:#9a9cab">${foot}</p>` : ''}</div>`;
+  // Світлий лист у стилі сайту; поштові програми з темним режимом (Apple Mail, Outlook) отримують темні кольори з <style>
+  const css = `<style>@media (prefers-color-scheme: dark){.ra-b{background:#1c1916!important;color:#f2ece1!important}.ra-t{color:#cfc6b8!important}.ra-m{color:#9b9285!important}.ra-a{color:#e2bf72!important}.ra-h{color:#f2ece1!important}}</style>`;
+  const muted = 'font:12px/1.5 Arial,Helvetica,sans-serif;color:#7a7166';
+  return `${css}<div class="ra-b" style="font-family:Inter,Arial,Helvetica,sans-serif;background:#faf6ef;color:#1f1b16;max-width:520px;margin:auto;border-radius:16px;overflow:hidden;border:1px solid #e7dccb">
+  <div style="background:#14120f;padding:16px 28px"><img src="https://reeadvent.fun/assets/logo.png" alt="ReeAdvent" height="34" style="display:block;height:34px;width:auto;border:0"></div>
+  <div style="padding:6px 28px 26px">
+  <h1 class="ra-h" style="font:800 26px/1.2 Inter,Arial,Helvetica,sans-serif;letter-spacing:-.02em;margin:22px 0 16px;color:#1f1b16">${esc(title)}</h1>
+  <div class="ra-t" style="font:15px/1.6 Arial,Helvetica,sans-serif;color:#4a433a">${paras.map(p => `<p style="margin:0 0 12px">${p}</p>`).join('')}</div>
+  <p style="margin:20px 0"><a href="${esc(ctaUrl)}" style="display:inline-block;background:#c8a052;color:#1d160b;padding:14px 26px;border-radius:12px;text-decoration:none;font:700 15px Arial,Helvetica,sans-serif">${esc(ctaLabel)}</a></p>
+  <p class="ra-m" style="${muted}">${fallback}: ${esc(ctaUrl)}</p><p class="ra-m" style="${muted}">Instagram: <a class="ra-a" href="https://www.instagram.com/reeadvent/" style="color:#a9832f">@reeadvent</a> · Threads: <a class="ra-a" href="https://www.threads.com/@reeadvent" style="color:#a9832f">@reeadvent</a></p>${foot ? `<p class="ra-m" style="${muted}">${foot}</p>` : ''}</div></div>`;
 }
 const strip = s => s.replace(/<[^>]+>/g, '');
 
