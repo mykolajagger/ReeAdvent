@@ -2,99 +2,108 @@
 <html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
 <title>ReeAdvent · єдиний стиль</title>
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+<script>(function(){var t;try{t=localStorage.getItem('ra_theme')}catch(e){}if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';document.documentElement.dataset.theme=t})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#faf6ef;--bg2:#f3ecdf;--ink:#1f1b16;--ink2:#4a433a;--muted:#7a7166;--line:#e7dccb;--gold:#c8a052;--gold2:#a9832f;--dark:#14120f}
+:root{--bg:#faf6ef;--bg2:#f3ecdf;--card:#fff;--ink:#1f1b16;--ink2:#4a433a;--muted:#7a7166;--line:#e7dccb;--gold:#c8a052;--gold2:#a9832f;--dark:#14120f;--note:#fff6dc;--noteb:#ecd9a3;--notei:#5d4a26}
+html[data-theme=dark]{color-scheme:dark;--bg:#100e0c;--bg2:#171411;--card:#1c1916;--ink:#f2ece1;--ink2:#cfc6b8;--muted:#9b9285;--line:#2e2924;--gold2:#e2bf72;--note:#241e13;--noteb:#4a3d22;--notei:#e6d3a6}
 *{box-sizing:border-box}html,body{margin:0;overflow-x:clip}
-body{background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;transition:background .3s,color .3s}
 img{max-width:100%;display:block}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-header{background:var(--dark)}header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
-header img{height:42px;width:auto}header a{color:#d9cfbd;text-decoration:none;font-size:15px}
+header{background:var(--dark);position:sticky;top:0;z-index:10}html[data-theme=dark] header{background:#0a0908;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:14px}
+header img{height:42px;width:auto}header nav{display:flex;align-items:center;gap:16px}header a{color:#d9cfbd;text-decoration:none;font-size:15px}
+.tt{appearance:none;height:38px;border-radius:99px;border:1px solid #ffffff33;background:transparent;color:#e9c97f;display:flex;align-items:center;gap:8px;cursor:pointer;padding:0 14px;font:600 14px Inter}
+.tt:hover{border-color:#e9c97f}.tt svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+html[data-theme=dark] .tt .moon,html[data-theme=light] .tt .sun{display:none}
+html[data-theme=light] .tt .lbl-d::after{content:"Темна"}html[data-theme=dark] .tt .lbl-d::after{content:"Світла"}
 h1{font:800 clamp(32px,4.6vw,50px)/1.08 Inter;letter-spacing:-.02em;margin:0}
 h2{font:800 clamp(26px,3.2vw,36px)/1.12 Inter;letter-spacing:-.02em;margin:0}
 .eyebrow{display:inline-block;font:700 13px Inter;letter-spacing:.08em;text-transform:uppercase;color:var(--gold2);margin-bottom:10px}
-.lead{color:var(--ink2);font-size:clamp(17px,1.6vw,19px);max-width:760px}
-section{padding:64px 0}
-section.alt{background:var(--bg2)}
-.intro{padding:56px 0 30px}
-.princ{display:grid;gap:14px;margin-top:28px}
-@media(min-width:820px){.princ{grid-template-columns:repeat(4,1fr)}}
-.pr{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}.pr b{display:block;margin-bottom:4px}.pr span{font-size:15px;color:var(--ink2)}
-.sw{display:flex;gap:8px;margin-top:10px}.sw i{width:34px;height:34px;border-radius:10px;border:1px solid #0001}
-.row{display:flex;gap:26px;overflow-x:auto;padding:24px 4px 18px;scroll-snap-type:x mandatory;scrollbar-width:thin}
-.scr{flex:none;width:236px;scroll-snap-align:start;text-align:center}
-.phone{width:100%;aspect-ratio:390/844;border-radius:34px;background:#0b0a09;padding:7px;box-shadow:0 24px 50px -22px rgba(40,25,5,.5)}
-.phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:28px}
-.scr b{display:block;margin-top:14px;font-size:16px}.scr span{font-size:14px;color:var(--muted)}
-.vs{display:grid;gap:30px;margin-top:26px}
-@media(min-width:900px){.vs{grid-template-columns:repeat(3,1fr)}}
-.pair{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px}
-.pair h3{margin:0 0 14px;font:700 18px Inter}
+.lead{color:var(--ink2);font-size:clamp(17px,1.6vw,19px);max-width:780px}
+section{padding:60px 0}section.alt{background:var(--bg2)}
+.intro{padding:52px 0 28px}
+.how{display:grid;gap:14px;margin-top:26px}
+@media(min-width:820px){.how{grid-template-columns:repeat(3,1fr)}}
+.pr{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}.pr b{display:block;margin-bottom:4px}.pr span{font-size:15px;color:var(--ink2)}
+.duo{display:grid;gap:22px;margin-top:24px}
+@media(min-width:900px){.duo{grid-template-columns:repeat(3,1fr)}}
+.pair{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
+.pair h3{margin:0 0 12px;font:700 18px Inter}
 .pair .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .pair .two div{text-align:center;font-size:13px;color:var(--muted)}
-.pair .two .phone{border-radius:24px;padding:5px;margin-bottom:8px}.pair .two .phone img{border-radius:20px}
+.phone{width:100%;aspect-ratio:390/844;border-radius:34px;background:#0b0a09;padding:7px;box-shadow:0 24px 50px -22px rgba(40,25,5,.5)}
+html[data-theme=dark] .phone{background:#000;box-shadow:0 0 0 1px #2e2924,0 24px 50px -22px #000}
+.phone img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:28px}
+.pair .phone{border-radius:24px;padding:5px;margin-bottom:8px}.pair .phone img{border-radius:20px}
 .tag{display:inline-block;font:700 11px Inter;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:#eee6d6;color:#6b5320}
-.tag.new{background:#e6f2e9;color:#2e6b3c}
-.note{background:#fff6dc;border:1px solid #ecd9a3;border-radius:14px;padding:14px 16px;font-size:15px;color:#5d4a26;margin-top:20px}
+.tag.dk{background:#1f1b16;color:#e9c97f}
+.row{display:flex;gap:26px;overflow-x:auto;padding:24px 4px 18px;scroll-snap-type:x mandatory;scrollbar-width:thin}
+.scr{flex:none;width:236px;scroll-snap-align:start;text-align:center}
+.scr b{display:block;margin-top:14px;font-size:16px}.scr span{font-size:14px;color:var(--muted)}
+.cur{font-size:15px;color:var(--muted);margin-top:6px}.cur b{color:var(--ink)}
+.note{background:var(--note);border:1px solid var(--noteb);border-radius:14px;padding:14px 16px;font-size:15px;color:var(--notei);margin-top:22px}
 .btn{display:inline-flex;align-items:center;justify-content:center;background:linear-gradient(180deg,#e9c97f,#c8a052);color:#1d160b;border-radius:14px;padding:14px 22px;font:700 16px Inter;text-decoration:none;margin-top:18px}
-footer{background:var(--dark);color:#cfc4b0;padding:30px 0;font-size:14px}
+footer{background:var(--dark);color:#cfc4b0;padding:30px 0;font-size:14px}html[data-theme=dark] footer{background:#0a0908;border-top:1px solid var(--line)}
 </style></head>
 <body>
-<header><div class="wrap"><img src="/assets/logo.png" alt="ReeAdvent"><a href="/concept2.html">← Концепт лендингу</a></div></header>
+<header><div class="wrap"><img src="/assets/logo.png" alt="ReeAdvent"><nav><a href="/concept2.html">Лендинг</a>
+  <button class="tt" id="tt" type="button" aria-label="Світла або темна тема"><svg class="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg><svg class="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg><span class="lbl-d"></span></button></nav></div></header>
 
 <div class="intro"><div class="wrap">
-  <span class="eyebrow">Концепт · єдиний стиль сервісу</span>
+  <span class="eyebrow">Концепт · єдиний стиль · світла й темна тема</span>
   <h1>Увесь ReeAdvent в одному стилі</h1>
-  <p class="lead" style="margin-top:14px">Той самий світлий стиль, що й на новому лендингу: сайт → оплата → налаштування → подарунок → календар → листи. Нижче справжні екрани сервісу з новою темою; змінено лише оформлення, логіка та тексти ті самі.</p>
-  <div class="princ">
-    <div class="pr"><b>Кольори</b><span>Теплий світлий фон, темний текст, золото для акцентів і кнопок.</span><div class="sw"><i style="background:#faf6ef"></i><i style="background:#1f1b16"></i><i style="background:#c8a052"></i><i style="background:#fff"></i></div></div>
-    <div class="pr"><b>Шрифт</b><span>Inter для всього: заголовки жирні й чіткі. Фірмовий логотип лишається на темній смузі вгорі.</span></div>
-    <div class="pr"><b>Картки</b><span>Білі картки з м’якою тінню: питання, подарунок, пригода, активність.</span></div>
-    <div class="pr"><b>Темне — лише для свята</b><span>Подарункове запрошення лишається темною «листівкою», як цінність.</span></div>
+  <p class="lead" style="margin-top:14px">Сайт, оформлення після оплати, подарункове запрошення, календар і листи — один дизайн у двох темах. Натисніть кнопку в шапці: зміниться ця сторінка й усі екрани нижче.</p>
+  <div class="how">
+    <div class="pr"><b>📱 Як у телефоні</b><span>Уперше тема береться з налаштувань телефона: якщо в нього темний режим, ReeAdvent теж відкриється темним.</span></div>
+    <div class="pr"><b>☀️ / 🌙 Одна кнопка</b><span>У шапці сайту й календаря — перемикач. Вибір запам’ятовується на цьому пристрої.</span></div>
+    <div class="pr"><b>Один дизайн</b><span>Ті самі шрифти, картки й кнопки; темна тема — не стара версія, а новий стиль у темних кольорах.</span></div>
   </div>
 </div></div>
 
 <section class="alt"><div class="wrap">
-  <span class="eyebrow">Було → стало</span><h2>Ключові екрани</h2>
-  <div class="vs">
-    <div class="pair"><h3>Вхід у календар</h3><div class="two"><div><div class="phone"><img src="/assets/c2/sys/d-login.webp" alt=""></div><span class="tag">зараз</span></div><div><div class="phone"><img src="/assets/c2/sys/l-login.webp" alt=""></div><span class="tag new">новий стиль</span></div></div></div>
-    <div class="pair"><h3>Календар з віконцями</h3><div class="two"><div><div class="phone"><img src="/assets/c2/sys/d-calendar.webp" alt=""></div><span class="tag">зараз</span></div><div><div class="phone"><img src="/assets/c2/sys/l-calendar.webp" alt=""></div><span class="tag new">новий стиль</span></div></div></div>
-    <div class="pair"><h3>Вікно дня</h3><div class="two"><div><div class="phone"><img src="/assets/c2/sys/d-day.webp" alt=""></div><span class="tag">зараз</span></div><div><div class="phone"><img src="/assets/c2/sys/l-day.webp" alt=""></div><span class="tag new">новий стиль</span></div></div></div>
+  <span class="eyebrow">Поруч</span><h2>Один екран — дві теми</h2>
+  <div class="duo">
+    <div class="pair"><h3>Календар</h3><div class="two"><div><div class="phone"><img src="/assets/c2/sys2/light/calendar.webp" alt=""></div><span class="tag">світла</span></div><div><div class="phone"><img src="/assets/c2/sys2/dark/calendar.webp" alt=""></div><span class="tag dk">темна</span></div></div></div>
+    <div class="pair"><h3>Вікно дня</h3><div class="two"><div><div class="phone"><img src="/assets/c2/sys2/light/day.webp" alt=""></div><span class="tag">світла</span></div><div><div class="phone"><img src="/assets/c2/sys2/dark/day.webp" alt=""></div><span class="tag dk">темна</span></div></div></div>
+    <div class="pair"><h3>Лист «Календар готовий»</h3><div class="two"><div><div class="phone"><img src="/assets/c2/sys2/light/mail.webp" alt=""></div><span class="tag">світла</span></div><div><div class="phone"><img src="/assets/c2/sys2/dark/mail.webp" alt=""></div><span class="tag dk">темна</span></div></div></div>
   </div>
-  <div class="note">Знахідка: на робочому сайті поле пошти й код на екрані входу та кнопки UA/EN зараз зовсім без оформлення (сірий стандартний прямокутник, ліворуч). У новій темі це виправлено.</div>
+  <div class="note">Знахідка: на робочому сайті поле пошти й коду на екрані входу та кнопки UA/EN зараз зовсім без оформлення (сірий стандартний прямокутник). У новому стилі це виправлено в обох темах.</div>
 </div></section>
 
 <section><div class="wrap">
-  <span class="eyebrow">Крок 1–3 · після оплати</span><h2>Оформлення й подарунок</h2>
+  <span class="eyebrow">Після оплати</span><h2>Оформлення й подарунок</h2>
+  <p class="cur">Зараз показано: <b class="curt"></b> тема</p>
   <div class="row">
-    <div class="scr"><div class="phone"><img src="/assets/c2/sys/l-setup.webp" alt=""></div><b>Налаштування</b><span>імена, місто й дата після оплати</span></div>
-    <div class="scr"><div class="phone"><img src="/assets/c2/sys/l-giftown.webp" alt=""></div><b>Запрошення · бачить покупець</b><span>як подарувати: надіслати, роздрукувати</span></div>
-    <div class="scr"><div class="phone"><img src="/assets/c2/sys/l-giftrec.webp" alt=""></div><b>Запрошення · бачить половинка</b><span>«Відкрити подарунок»</span></div>
+    <div class="scr"><div class="phone"><img data-k="setup" alt=""></div><b>Налаштування</b><span>імена, місто й дата після оплати</span></div>
+    <div class="scr"><div class="phone"><img data-k="giftown" alt=""></div><b>Запрошення · бачить покупець</b><span>надіслати чи роздрукувати</span></div>
+    <div class="scr"><div class="phone"><img data-k="giftrec" alt=""></div><b>Запрошення · бачить половинка</b><span>«Відкрити подарунок»</span></div>
   </div>
 </div></section>
 
 <section class="alt"><div class="wrap">
   <span class="eyebrow">24 дні</span><h2>Сам календар</h2>
+  <p class="cur">Зараз показано: <b class="curt"></b> тема</p>
   <div class="row">
-    <div class="scr"><div class="phone"><img src="/assets/c2/sys/l-login.webp" alt=""></div><b>Вхід</b><span>посилання або код з листа</span></div>
-    <div class="scr"><div class="phone"><img src="/assets/c2/sys/l-survey.webp" alt=""></div><b>Анкета</b><span>бюджет і вподобання</span></div>
-    <div class="scr"><div class="phone"><img src="/assets/c2/sys/l-calendar.webp" alt=""></div><b>Календар</b><span>24 віконця</span></div>
-    <div class="scr"><div class="phone"><img src="/assets/c2/sys/l-day.webp" alt=""></div><b>Вікно дня</b><span>питання й відповіді обох</span></div>
-    <div class="scr"><div class="phone"><img src="/assets/c2/sys/l-gift.webp" alt=""></div><b>Подарунок</b><span>ідея з магазинами</span></div>
-    <div class="scr"><div class="phone"><img src="/assets/c2/sys/l-city.webp" alt=""></div><b>Разом у місті</b><span>місце й афіша на вечір</span></div>
-    <div class="scr"><div class="phone"><img src="/assets/c2/sys/l-done.webp" alt=""></div><b>Фінал</b><span>книга PDF на згадку</span></div>
+    <div class="scr"><div class="phone"><img data-k="login" alt=""></div><b>Вхід</b><span>посилання або код з листа</span></div>
+    <div class="scr"><div class="phone"><img data-k="survey" alt=""></div><b>Анкета</b><span>бюджет і вподобання</span></div>
+    <div class="scr"><div class="phone"><img data-k="calendar" alt=""></div><b>Календар</b><span>24 віконця</span></div>
+    <div class="scr"><div class="phone"><img data-k="day" alt=""></div><b>Вікно дня</b><span>питання й відповіді обох</span></div>
+    <div class="scr"><div class="phone"><img data-k="gift" alt=""></div><b>Подарунок</b><span>ідея з магазинами</span></div>
+    <div class="scr"><div class="phone"><img data-k="city" alt=""></div><b>Разом у місті</b><span>місце й афіша на вечір</span></div>
+    <div class="scr"><div class="phone"><img data-k="done" alt=""></div><b>Фінал</b><span>книга PDF на згадку</span></div>
   </div>
-</div></section>
-
-<section><div class="wrap">
-  <span class="eyebrow">Листи</span><h2>Пошта в тому самому стилі</h2>
-  <div class="vs" style="grid-template-columns:repeat(auto-fit,minmax(240px,320px))">
-    <div class="pair"><h3>Лист «Ваш календар готовий»</h3><div class="two"><div><div class="phone"><img src="/assets/c2/sys/d-mail.webp" alt=""></div><span class="tag">зараз</span></div><div><div class="phone"><img src="/assets/c2/sys/l-mail.webp" alt=""></div><span class="tag new">новий стиль</span></div></div></div>
-  </div>
-  <p class="lead" style="margin-top:20px;font-size:16px">У листах той самий текст, лише світлий фон, логотип на темній смузі й кнопка як на сайті. Так само оформляться всі листи: налаштування, запрошення партнеру, нагадування, подарунок, повернення коштів.</p>
   <a class="btn" href="/concept2.html">Подивитися концепт лендингу</a>
 </div></section>
 <footer><div class="wrap">ReeAdvent · концепт єдиного стилю · сторінка не індексується</div></footer>
+<script>
+(function(){
+  var d=document.documentElement;
+  function paint(){var t=d.dataset.theme==='dark'?'dark':'light';document.querySelectorAll('img[data-k]').forEach(function(i){i.src='/assets/c2/sys2/'+t+'/'+i.dataset.k+'.webp'});document.querySelectorAll('.curt').forEach(function(b){b.textContent=t==='dark'?'темна':'світла'})}
+  document.getElementById('tt').onclick=function(){d.dataset.theme=d.dataset.theme==='dark'?'light':'dark';try{localStorage.setItem('ra_theme',d.dataset.theme)}catch(e){}paint()};
+  paint();
+})();
+</script>
 </body></html>
