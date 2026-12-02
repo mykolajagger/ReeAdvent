@@ -34,5 +34,6 @@
     for (var i = 0; i < slots.length; i++) if (!slots[i].querySelector('.tt')) slots[i].appendChild(make());
     if (document.body && document.body.hasAttribute('data-theme-float') && !document.querySelector('.tt-float')) document.body.appendChild(make('tt-float'));
   }
+  window.raTheme.mount = mount;
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();

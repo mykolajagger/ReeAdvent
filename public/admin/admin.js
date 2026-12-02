@@ -24,9 +24,10 @@ function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add
 
 /* ---------- Вхід ---------- */
 function showLogin(msg) {
-  root.innerHTML = `<div class="login"><div class="card"><div class="logo"><img class="logo-img" src="/assets/logo-full.png" alt="ReeAdvent: Unwrap Love. Every Day." width="200" height="92"></div><div class="muted">Адмінка</div>
+  root.innerHTML = `<div class="login"><div class="card"><div class="logo"><img class="logo-img" src="/assets/logo-full.png" alt="ReeAdvent: Unwrap Love. Every Day." width="200" height="92"></div><div class="muted">Адмінка</div><span data-theme-btn></span>
     <form id="lf" style="display:grid;gap:10px"><input id="em" type="email" placeholder="пошта адміністратора" autocomplete="email" required><button class="btn" id="sb">Надіслати посилання для входу</button></form>
     <div class="muted" id="lm">${esc(msg || '')}</div></div></div>`;
+  window.raTheme && window.raTheme.mount();
   $('#lf').onsubmit = async e => {
     e.preventDefault(); $('#sb').disabled = true;
     try { await api('POST', '/api/admin/auth/request', { email: $('#em').value }); $('#lf').outerHTML = '<p>Якщо ця пошта має доступ, лист із посиланням уже надіслано. Воно діє 30 хвилин.</p>'; }
@@ -102,9 +103,10 @@ const TR = { а: 'a', б: 'b', в: 'v', г: 'h', ґ: 'g', д: 'd', е: 'e', є: 
 const slug = v => String(v || '').toLowerCase().trim().replace(/./g, ch => TR[ch] !== undefined ? TR[ch] : ch).replace(/[^a-z0-9_.-]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 40);
 const NAV = [['dashboard', 'Дашборд'], ['launch', 'Запуск'], ['orders', 'Замовлення'], ['customers', 'Клієнти'], ['promos', 'Промокоди'], ['social', 'Соцмережі й реклама'], ['inbox', 'Підтримка'], ['comms', 'Комунікації'], ['catalog', 'Каталог закладів'], ['settings', 'Налаштування'], ['audit', 'Журнал дій']];
 async function shell() {
-  root.innerHTML = `<div class="shell"><aside class="side"><div class="logo"><img class="logo-img" src="/assets/logo.png" alt="ReeAdvent" width="120" height="44"></div>
+  root.innerHTML = `<div class="shell"><aside class="side"><div class="logo"><img class="logo-img" src="/assets/logo.png" alt="ReeAdvent" width="120" height="44"><span data-theme-btn></span></div>
     <nav class="nav">${NAV.map(([k, t]) => `<a data-v="${k}" class="${view === k ? 'on' : ''}" href="#/${k}">${t}${k === 'inbox' ? '<span class="badge" id="ib" hidden></span>' : ''}</a>`).join('')}</nav>
     <div class="who">${esc(me.email)}<br><a href="#" id="lo">Вийти</a></div></aside><main id="main"></main></div>`;
+  window.raTheme && window.raTheme.mount();
   $('#lo').onclick = async e => { e.preventDefault(); try { await api('POST', '/api/admin/auth/logout', {}); } catch {} me = null; showLogin(); };
 }
 async function route() {
@@ -471,7 +473,7 @@ async function renderAds(days) {
   host.innerHTML = `<h2>Реклама</h2>
   ${d.migrate ? '<div class="muted" style="color:#eb5757">Потрібне оновлення бази: виконайте SQL із файлу docs/d1-console-0010.sql у Cloudflare D1 Console (по одному рядку). До цього звіти й витрати не працюють, але ID відстеження можна вже зберегти.</div>' : ''}
   <div class="muted">Витрачено за весь час: <b>${usd(rp.spentAllCents)}</b> із бюджету <b>$${c.budget}</b> (${pct}%). Відстеження: ${status}.</div>
-  <div style="height:8px;border-radius:6px;background:#23252f;overflow:hidden"><div style="width:${pct}%;height:100%;background:var(--accent)"></div></div>
+  <div style="height:8px;border-radius:6px;background:var(--surface2);overflow:hidden"><div style="width:${pct}%;height:100%;background:var(--accent)"></div></div>
   <h3 style="margin:14px 0 4px;font-size:15px">Відстеження (ID із кабінетів, не токени)</h3>
   <div class="row" style="flex-wrap:wrap;gap:10px">
    <label class="f" style="margin:0">ID піксела Meta<input id="tkm" inputmode="numeric" value="${esc(c.meta)}" placeholder="15–16 цифр"></label>
